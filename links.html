@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Links | Akif Khan</title>
+  <meta name="description" content="Public links for Akif Khan: Madadh, YouTube, and GitHub.">
+  <meta name="theme-color" content="#F2EFE6">
+  <link rel="icon" href="data:,">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.className += ' js';
+      try {
+        if (localStorage.getItem('akif-theme') === 'dark') d.setAttribute('data-theme', 'test-cell');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="links">
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__ring"></span>
+    <span class="cursor__ticks"><span></span><span></span><span></span><span></span></span>
+    <span class="cursor__wave"></span>
+    <span class="cursor__dot"></span>
+    <span class="cursor__label"></span>
+  </div>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg__grid" data-depth="0.45"></div>
+    <div class="bg__marks" data-depth="0.9"></div>
+    <div class="bg__grain"></div>
+    <div class="bg__frame" data-depth="0.15">
+      <span class="bg__side bg__side--l">Wind tunnel test sheet</span>
+      <span class="bg__side bg__side--r">Akif Khan / Sheet 2026</span>
+    </div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="wm" href="index.html" aria-label="Akif Khan, home">
+      <span class="wm__l">A</span><span class="wm__l">K</span><span class="wm__l">I</span><span class="wm__l">F</span>
+    </a>
+    <div class="nav__right">
+      <div class="tele" id="tele" title="Live airspeed. It reacts to scroll and pointer speed.">
+        <span class="tele__label">AIRSPEED</span>
+        <span class="tele__val"><span id="teleVal">042</span><span class="tele__unit">kt</span></span>
+        <span class="tele__bar" aria-hidden="true"><i id="teleBar"></i></span>
+      </div>
+      <nav class="nav__links" aria-label="Main pages">
+        <a class="nav__link" href="projects.html">Projects</a>
+        <a class="nav__link" href="about.html">About</a>
+        <a class="nav__link" href="youtube.html">YouTube</a>
+        <a class="nav__link" href="hobbies.html">Hobbies</a>
+        <a class="nav__link" href="links.html" aria-current="page">Links</a>
+      </nav>
+      <button class="switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Test Cell dark mode" title="Switch between PAPER and TEST CELL">
+        <span class="switch__knob" aria-hidden="true"></span>
+        <span class="switch__opt switch__opt--paper">PAPER</span>
+        <span class="switch__opt switch__opt--cell">TEST CELL</span>
+      </button>
+      <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="navmenu" id="navMenu" aria-hidden="true" aria-label="Mobile pages">
+    <a class="navmenu__link" href="projects.html">Projects <small>01</small></a>
+    <a class="navmenu__link" href="about.html">About Me <small>02</small></a>
+    <a class="navmenu__link" href="youtube.html">YouTube <small>03</small></a>
+    <a class="navmenu__link" href="hobbies.html">Hobbies <small>04</small></a>
+    <a class="navmenu__link" href="links.html" aria-current="page">Links <small>05</small></a>
+  </div>
+
+  <main id="main">
+    <section class="pagehero">
+      <span class="pagehero__kicker">Sheet 06 / Links</span>
+      <h1 class="pagehero__title" data-split="chars">Links</h1>
+      <p class="pagehero__lede">
+        Madadh, YouTube, and GitHub. Pick a row to change the preview. Each link opens in a new tab.
+      </p>
+      <p class="pagehero__status"><i aria-hidden="true"></i> Three public links</p>
+    </section>
+
+    <section class="lab lab--links" aria-labelledby="linksTitle">
+      <div class="lab__head" data-reveal>
+        <h2 class="label" id="linksTitle">Public links</h2>
+        <span class="label label--data">Fig. 09 / Three links</span>
+      </div>
+
+      <div class="linkdeck">
+        <ul class="biglinks" id="bigLinks" data-reveal>
+          <li class="biglinks__item">
+            <a class="biglink" href="https://arslanzeyakhan.github.io/madadh-site/" target="_blank" rel="noopener noreferrer"
+               data-link="madadh" data-cursor="open" data-wipe-out data-wipe="MADADH" aria-label="Madadh. Opens in a new tab.">
+              <span class="biglink__num">01</span>
+              <span class="biglink__body">
+                <span class="biglink__name">Madadh</span>
+                <span class="biglink__desc">Front end and design for Madadh, an AI phone assistant for small businesses.</span>
+              </span>
+              <span class="biglink__tag">Website</span>
+              <span class="biglink__arrow" aria-hidden="true">&#8594;</span>
+            </a>
+          </li>
+          <li class="biglinks__item">
+            <a class="biglink" href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer"
+               data-link="youtube" data-cursor="open" data-wipe-out data-wipe="YOUTUBE" aria-label="YouTube, Corelith. Opens in a new tab.">
+              <span class="biglink__num">02</span>
+              <span class="biglink__body">
+                <span class="biglink__name">YouTube</span>
+                <span class="biglink__desc">Corelith. Games, coding, chess, visuals, and logos.</span>
+              </span>
+              <span class="biglink__tag">Channel</span>
+              <span class="biglink__arrow" aria-hidden="true">&#8594;</span>
+            </a>
+          </li>
+          <li class="biglinks__item">
+            <a class="biglink" href="https://github.com/akifkhan11" target="_blank" rel="noopener noreferrer"
+               data-link="github" data-cursor="open" data-wipe-out data-wipe="GITHUB" aria-label="GitHub, akifkhan11. Opens in a new tab.">
+              <span class="biglink__num">03</span>
+              <span class="biglink__body">
+                <span class="biglink__name">GitHub</span>
+                <span class="biglink__desc">Code and projects.</span>
+              </span>
+              <span class="biglink__tag">Profile</span>
+              <span class="biglink__arrow" aria-hidden="true">&#8594;</span>
+            </a>
+          </li>
+        </ul>
+
+        <aside class="linkpreview" aria-hidden="true" data-reveal style="--d:1">
+          <div class="preview__stage preview__stage--links">
+            <canvas data-lpreview="madadh"></canvas>
+            <canvas data-lpreview="youtube"></canvas>
+            <canvas data-lpreview="github"></canvas>
+          </div>
+          <p class="preview__cap">
+            <strong id="linkCapA">Madadh</strong>
+            <span id="linkCapB">madadh-site</span>
+          </p>
+        </aside>
+      </div>
+
+      <p class="lab__note">Each link plays the wipe first, then opens in a new tab. Move the pointer over a row to flood it.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__row">
+      <p class="footer__name">Akif Khan. Class of 2027.</p>
+      <p class="footer__links">
+        <a href="https://arslanzeyakhan.github.io/madadh-site/" target="_blank" rel="noopener noreferrer">Madadh</a><span class="footer__dot">.</span>
+        <a href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer">YouTube</a><span class="footer__dot">.</span>
+        <a href="https://github.com/akifkhan11" target="_blank" rel="noopener noreferrer">GitHub</a><span class="footer__dot">.</span>
+      </p>
+      <button class="egg" id="egg" type="button" data-cursor="drag" aria-label="Drag the wing left or right. It springs back.">
+        <svg class="egg__svg" viewBox="0 0 120 44" aria-hidden="true">
+          <path class="egg__wing" d="M6 29 C 22 8, 64 4, 114 22 C 76 35, 30 37, 6 29 Z"/>
+          <line class="egg__chord" x1="6" y1="29" x2="114" y2="22"/>
+          <circle class="egg__dot" cx="24" cy="23" r="2.2"/>
+        </svg>
+        <span class="egg__label">Drag the wing</span>
+      </button>
+    </div>
+  </footer>
+
+  <div class="wipe" id="wipe" aria-hidden="true">
+    <div class="wipe__inner">
+      <p class="wipe__label">AKIF / LINKS</p>
+      <div class="wipe__bar"><i></i></div>
+    </div>
+  </div>
+
+  <script src="js/stats.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+</html>

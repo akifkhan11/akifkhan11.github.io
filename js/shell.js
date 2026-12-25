@@ -1,0 +1,892 @@
+/* ==========================================================================
+   SHELL — shared behaviour for every page
+   --------------------------------------------------------------------------
+   1. Theme (PAPER is the default, TEST CELL is saved in localStorage)
+   2. One shared requestAnimationFrame loop with delta time
+   3. Nav (menu button, shrink on scroll, letters react, links pull, airspeed)
+   4. Custom cursor (ring, dot, ticks, label, click wave)
+   5. Page transition wipe
+   6. Text splitting and scroll reveal
+   7. Readout gauges that count up from STATS
+   8. Footer wing drag easter egg
+   9. Background parallax layers
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var docEl = document.documentElement;
+  var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var fineMQ = window.matchMedia('(hover: hover) and (pointer: fine)');
+  function isReduced() { return reducedMQ.matches; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function debounce(fn, ms) {
+    var t = 0;
+    return function () {
+      var args = arguments, self = this;
+      clearTimeout(t);
+      t = window.setTimeout(function () { fn.apply(self, args); }, ms);
+    };
+  }
+
+  /* ======================================================================
+     1. THEME — palette values for CSS and for the canvas scripts
+     ====================================================================== */
+  var THEME_KEY = 'akif-theme';
+  var themeListeners = [];
+
+  // Colours for canvas drawing. Paper is light, Test Cell is dark.
+  var PAPER = {
+    mode: 'paper',
+    bg: '#F2EFE6', bg2: '#EBE7DA', ink: '#363635', ebony: '#595A4A',
+    green: '#81E979', acid: '#B0FE76', stall: '#B44A12',
+    line: 'rgba(89,90,74,0.45)', lineSoft: 'rgba(89,90,74,0.20)',
+    grid: 'rgba(89,90,74,0.13)', gridMajor: 'rgba(89,90,74,0.24)',
+    flowFar: 'rgba(110,214,104,0.52)', flowMain: 'rgba(78,190,74,0.88)',
+    smokeAlpha: 0.30,
+    wingFill: 'rgba(129,233,121,0.22)', wingStroke: '#363635',
+    chord: 'rgba(54,54,53,0.48)', arc: '#B44A12',
+    label: '#595A4A', labelStrong: '#363635',
+    liveFg: '#363635', liveBg: '#B0FE76',
+    probe: '#363635', gust: 'rgba(54,54,53,0.55)',
+    fillSoft: 'rgba(129,233,121,0.20)', fillStrong: 'rgba(129,233,121,0.55)'
+  };
+  var DARK = {
+    mode: 'test-cell',
+    bg: '#20241F', bg2: '#252A24', ink: '#F2EFE6', ebony: '#595A4A',
+    green: '#81E979', acid: '#B0FE76', stall: '#FF8A3D',
+    line: 'rgba(89,90,74,0.95)', lineSoft: 'rgba(89,90,74,0.55)',
+    grid: 'rgba(89,90,74,0.34)', gridMajor: 'rgba(89,90,74,0.58)',
+    flowFar: 'rgba(129,233,121,0.26)', flowMain: 'rgba(129,233,121,0.90)',
+    smokeAlpha: 0.30,
+    wingFill: 'rgba(129,233,121,0.10)', wingStroke: 'rgba(129,233,121,0.95)',
+    chord: 'rgba(242,239,230,0.40)', arc: '#81E979',
+    label: '#81E979', labelStrong: '#F2EFE6',
+    liveFg: '#B0FE76', liveBg: 'rgba(176,254,118,0)',
+    probe: '#81E979', gust: 'rgba(176,254,118,0.70)',
+    fillSoft: 'rgba(129,233,121,0.12)', fillStrong: 'rgba(129,233,121,0.45)'
+  };
+
+  function themeName() {
+    return docEl.getAttribute('data-theme') === 'test-cell' ? 'test-cell' : 'paper';
+  }
+  function syncThemeUI() {
+    var dark = themeName() === 'test-cell';
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.setAttribute('aria-checked', dark ? 'true' : 'false');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#20241F' : '#F2EFE6');
+  }
+
+  var fadeTimer = 0;
+  var AkifTheme = {
+    name: themeName,
+    isDark: function () { return themeName() === 'test-cell'; },
+    palette: function () { return themeName() === 'test-cell' ? DARK : PAPER; },
+    onChange: function (fn) { themeListeners.push(fn); },
+    set: function (name) {
+      var next = name === 'test-cell' ? 'test-cell' : 'paper';
+      docEl.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next === 'test-cell' ? 'dark' : 'paper'); } catch (e) { /* private mode */ }
+      if (!isReduced()) {
+        docEl.classList.add('theme-fade');
+        clearTimeout(fadeTimer);
+        fadeTimer = window.setTimeout(function () { docEl.classList.remove('theme-fade'); }, 420);
+      }
+      syncThemeUI();
+      for (var i = 0; i < themeListeners.length; i++) {
+        try { themeListeners[i](next); } catch (err) { /* keep going */ }
+      }
+      AkifLoop.wake();
+    },
+    toggle: function () { AkifTheme.set(themeName() === 'test-cell' ? 'paper' : 'test-cell'); }
+  };
+  window.AkifTheme = AkifTheme;
+
+  function initTheme() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) {
+      btn.addEventListener('click', function () { AkifTheme.toggle(); });
+    }
+    syncThemeUI();
+  }
+
+  /* ======================================================================
+     2. ONE SHARED FRAME LOOP
+     Each registered function gets (now, dt) and returns true if it needs
+     more frames. When nothing needs a frame the loop stops.
+     ====================================================================== */
+  var subs = [];
+  var running = false;
+  var rafId = 0;
+  var lastT = 0;
+
+  function wake() {
+    if (isReduced() || running || document.hidden) return;
+    running = true;
+    lastT = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    rafId = 0;
+    if (document.hidden) { running = false; return; }
+    var dt = (now - lastT) / 1000;
+    lastT = now;
+    if (!(dt > 0)) dt = 0.016;
+    if (dt > 0.05) dt = 0.05;
+    var any = false;
+    for (var i = 0; i < subs.length; i++) {
+      var need = false;
+      try { need = subs[i](now, dt); } catch (err) {
+        need = false;
+        if (window.console) console.error(err);
+      }
+      if (need) any = true;
+    }
+    if (any) {
+      rafId = requestAnimationFrame(frame);
+    } else {
+      running = false;
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      running = false;
+    } else {
+      wake();
+    }
+  });
+
+  window.AkifLoop = {
+    add: function (fn) { subs.push(fn); wake(); },
+    wake: wake,
+    isReduced: isReduced
+  };
+
+  /* ======================================================================
+     3. SHARED AIRSPEED
+     Scroll and pointer speed add energy. The value eases back to 42 kt.
+     ====================================================================== */
+  var air = { shown: 42, energy: 0, lastScroll: 0, lastX: null, lastY: 0 };
+  window.AkifAir = {
+    value: function () { return air.shown; },
+    speedMul: function () { return air.shown / 42; }
+  };
+
+  function initAir() {
+    var tele = document.getElementById('tele');
+    var valEl = document.getElementById('teleVal');
+    var barEl = document.getElementById('teleBar');
+    var lastTxt = '';
+    air.lastScroll = window.scrollY;
+
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY;
+      if (!isReduced()) air.energy = Math.min(120, air.energy + Math.abs(y - air.lastScroll) * 0.9);
+      air.lastScroll = y;
+      wake();
+    }, { passive: true });
+
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      if (air.lastX !== null && !isReduced()) {
+        var d = Math.abs(e.clientX - air.lastX) + Math.abs(e.clientY - air.lastY);
+        air.energy = Math.min(120, air.energy + d * 0.06);
+      }
+      air.lastX = e.clientX;
+      air.lastY = e.clientY;
+    }, { passive: true });
+
+    function paint() {
+      if (valEl) {
+        var txt = String(Math.round(air.shown)).padStart(3, '0');
+        if (txt !== lastTxt) { valEl.textContent = txt; lastTxt = txt; }
+      }
+      if (barEl) {
+        barEl.style.transform = 'scaleX(' + (0.10 + clamp((air.shown - 42) / 118, 0, 1) * 0.90).toFixed(3) + ')';
+      }
+      if (tele) tele.classList.toggle('is-fast', air.shown > 78);
+    }
+
+    paint();
+
+    AkifLoop.add(function (now, dt) {
+      var target = isReduced() ? 42 : Math.min(160, 42 + air.energy);
+      air.energy *= Math.pow(0.05, dt);
+      air.shown += (target - air.shown) * Math.min(1, dt * 6);
+      if (Math.abs(target - air.shown) < 0.15) {
+        air.shown = target;
+        paint();
+        return false;
+      }
+      paint();
+      return true;
+    });
+  }
+
+  /* ======================================================================
+     4. NAV — menu button, shrink on scroll, letters react, links pull
+     ====================================================================== */
+  function initNav() {
+    var nav = document.getElementById('nav');
+    var toggle = document.getElementById('navToggle');
+    var menu = document.getElementById('navMenu');
+
+    if (toggle && menu) {
+      function setMenu(open) {
+        toggle.setAttribute('aria-expanded', String(open));
+        menu.classList.toggle('is-open', open);
+        menu.setAttribute('aria-hidden', String(!open));
+      }
+      toggle.addEventListener('click', function () {
+        setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+      });
+      menu.addEventListener('click', function (e) {
+        if (e.target.closest('a')) setMenu(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+          setMenu(false);
+          toggle.focus();
+        }
+      });
+      document.addEventListener('click', function (e) {
+        if (toggle.getAttribute('aria-expanded') === 'true' &&
+            !e.target.closest('.nav') && !e.target.closest('.navmenu')) {
+          setMenu(false);
+        }
+      });
+      window.addEventListener('resize', debounce(function () {
+        if (window.innerWidth > 900) setMenu(false);
+      }, 150));
+    }
+
+    // Nav becomes smaller on scroll with a thin line. Only reads scrollY.
+    if (nav) {
+      var scrolled = false;
+      window.addEventListener('scroll', function () {
+        var on = window.scrollY > 40;
+        if (on !== scrolled) {
+          scrolled = on;
+          nav.classList.toggle('is-scrolled', on);
+        }
+      }, { passive: true });
+    }
+
+    // Links pull a little toward the cursor.
+    var links = Array.prototype.slice.call(document.querySelectorAll('.nav__link'));
+    links.forEach(function (link) {
+      link.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var r = link.getBoundingClientRect();
+        var nx = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1);
+        var ny = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
+        link.style.transform = 'translate3d(' + (nx * 3).toFixed(1) + 'px,' + (ny * 2 - 1).toFixed(1) + 'px,0)';
+      });
+      link.addEventListener('pointerleave', function () { link.style.transform = ''; });
+    });
+
+    // Wordmark letters react one by one near the cursor.
+    var wm = document.querySelector('.wm');
+    var letters = Array.prototype.slice.call(document.querySelectorAll('.wm__l'));
+    if (wm && letters.length) {
+      wm.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        letters.forEach(function (l) {
+          var r = l.getBoundingClientRect();
+          var d = e.clientX - (r.left + r.width / 2);
+          var k = clamp(1 - Math.abs(d) / 64, 0, 1);
+          l.style.transform = 'translateY(' + (-k * 5).toFixed(1) + 'px) rotate(' + (clamp(d / 64, -1, 1) * k * 6).toFixed(1) + 'deg)';
+        });
+      });
+      wm.addEventListener('pointerleave', function () {
+        letters.forEach(function (l) { l.style.transform = ''; });
+      });
+    }
+  }
+
+  /* ======================================================================
+     5. CURSOR — 28px ring, centre dot, 4 ticks, label, click wave
+     ====================================================================== */
+  function initCursor() {
+    var cursor = document.getElementById('cursor');
+    if (!cursor) return;
+    if (!fineMQ.matches || isReduced()) return;
+
+    var ring = cursor.querySelector('.cursor__ring');
+    var ticks = cursor.querySelector('.cursor__ticks');
+    var dot = cursor.querySelector('.cursor__dot');
+    var label = cursor.querySelector('.cursor__label');
+    var waveEl = cursor.querySelector('.cursor__wave');
+    if (!ring || !ticks || !dot || !label || !waveEl) return;
+
+    var st = {
+      x: -100, y: -100, rx: -100, ry: -100, vx: 0, vy: 0,
+      scale: 1, sv: 0, rot: 0, rv: 0,
+      on: false, down: false, mode: '', native: false,
+      wave: -1, speed: 0, lastX: 0, lastY: 0, lastT: 0
+    };
+    var lastLabel = '';
+
+    function setNative(native) {
+      if (native === st.native) return;
+      st.native = native;
+      docEl.classList.toggle('cursor-on', !native && st.on);
+      cursor.classList.toggle('is-native', native);
+    }
+
+    function modeFor(t) {
+      if (!t || !t.closest) return '';
+      var tag = t.closest('[data-cursor]');
+      if (tag) {
+        var v = tag.getAttribute('data-cursor');
+        if (v === 'drag') return 'drag';
+        if (v === 'open') return 'open';
+        if (v === 'try') return 'try';
+        if (v === 'replay') return 'replay';
+        if (v === 'shoot') return 'shoot';
+        if (v === 'move') return 'move';
+        if (v === 'pick') return 'pick';
+      }
+      if (t.closest('a, button, [role="switch"], .row, .gauge, .linkrow, .pills li, .loglist li, .biglink, .topic')) return 'open';
+      if (t.closest('#hero')) return 'hero';
+      return '';
+    }
+
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      if (!st.on) {
+        st.on = true;
+        st.x = e.clientX; st.y = e.clientY;
+        st.rx = e.clientX; st.ry = e.clientY;
+        st.lastX = e.clientX; st.lastY = e.clientY;
+        st.lastT = performance.now();
+        cursor.classList.add('is-on');
+        docEl.classList.add('cursor-on');
+      }
+      var now = performance.now();
+      var dt = Math.max(8, now - st.lastT);
+      var d = Math.sqrt((e.clientX - st.lastX) * (e.clientX - st.lastX) + (e.clientY - st.lastY) * (e.clientY - st.lastY));
+      st.speed += (d / dt * 16 - st.speed) * 0.4;
+      st.x = e.clientX; st.y = e.clientY;
+      st.lastX = e.clientX; st.lastY = e.clientY; st.lastT = now;
+
+      var t = e.target;
+      var isText = t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]');
+      if (isText) {
+        setNative(true);
+      } else {
+        setNative(false);
+        docEl.classList.add('cursor-on');
+      }
+
+      var mode = modeFor(t);
+      if (mode !== st.mode) {
+        st.mode = mode;
+        cursor.classList.toggle('is-open', mode === 'open');
+        cursor.classList.toggle('is-drag', mode === 'drag');
+        cursor.classList.toggle('is-hero', mode === 'hero');
+      }
+      wake();
+    }, { passive: true });
+
+    function leave() {
+      st.on = false;
+      cursor.classList.remove('is-on');
+      docEl.classList.remove('cursor-on');
+    }
+    document.addEventListener('mouseleave', leave);
+    window.addEventListener('blur', leave);
+
+    document.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || !st.on) return;
+      st.down = true;
+      st.wave = 0;
+      wake();
+    }, { passive: true });
+    document.addEventListener('pointerup', function () {
+      if (!st.down) return;
+      st.down = false;
+      wake();
+    }, { passive: true });
+
+    AkifLoop.add(function (now, dt) {
+      if (!st.on) return false;
+
+      // Dot follows the pointer at once. The ring follows with a spring.
+      dot.style.transform = 'translate3d(' + (st.x - st.rx).toFixed(1) + 'px,' + (st.y - st.ry).toFixed(1) + 'px,0)';
+
+      st.vx += ((st.x - st.rx) * 190 - st.vx * 24) * dt;
+      st.vy += ((st.y - st.ry) * 190 - st.vy * 24) * dt;
+      st.rx += st.vx * dt;
+      st.ry += st.vy * dt;
+      cursor.style.transform = 'translate3d(' + st.rx.toFixed(1) + 'px,' + st.ry.toFixed(1) + 'px,0)';
+
+      // Ring grows over links and index rows, pulls in on click.
+      var target = (st.mode === 'open' || st.mode === 'replay' || st.mode === 'try' || st.mode === 'shoot' || st.mode === 'move' || st.mode === 'pick') ? 2 : st.mode === 'drag' ? 1.7 : st.mode === 'hero' ? 1.25 : 1;
+      if (st.down) target *= 0.72;
+      st.sv += ((target - st.scale) * 260 - st.sv * 26) * dt;
+      st.scale += st.sv * dt;
+      ring.style.transform = 'translate(-50%,-50%) scale(' + st.scale.toFixed(3) + ')';
+
+      // Ticks turn a little with pointer speed and scale with the ring.
+      var rotTarget = clamp(st.speed * 2.2, -30, 30);
+      st.speed *= Math.pow(0.002, dt);
+      st.rv += ((rotTarget - st.rot) * 180 - st.rv * 22) * dt;
+      st.rot += st.rv * dt;
+      ticks.style.transform = 'translate(-50%,-50%) rotate(' + st.rot.toFixed(2) + 'deg) scale(' + st.scale.toFixed(3) + ')';
+
+      // Click shockwave.
+      if (st.wave >= 0) {
+        st.wave += dt / 0.42;
+        if (st.wave >= 1) {
+          st.wave = -1;
+          waveEl.style.opacity = '0';
+        } else {
+          var e = 1 - Math.pow(1 - st.wave, 2);
+          waveEl.style.transform = 'translate(-50%,-50%) scale(' + (0.8 + e * 2.8).toFixed(3) + ')';
+          waveEl.style.opacity = (1 - st.wave).toFixed(3);
+        }
+      }
+
+      // Label.
+      var text = '';
+      if (st.mode === 'open') text = 'OPEN';
+      else if (st.mode === 'drag') text = 'DRAG';
+      else if (st.mode === 'try') text = 'TRY';
+      else if (st.mode === 'replay') text = 'REPLAY';
+      else if (st.mode === 'shoot') text = 'SHOOT';
+      else if (st.mode === 'move') text = 'MOVE';
+      else if (st.mode === 'pick') text = 'PICK';
+      else if (st.mode === 'hero') text = 'GUST';
+      if (text !== lastLabel) {
+        lastLabel = text;
+        label.textContent = text;
+        label.classList.toggle('is-on', text !== '');
+      }
+      label.style.transform = 'translate3d(' + (st.x - st.rx + 20).toFixed(1) + 'px,' + (st.y - st.ry + 18).toFixed(1) + 'px,0)';
+
+      // Keep running while anything is still in motion.
+      if (Math.abs(st.x - st.rx) > 0.1 || Math.abs(st.y - st.ry) > 0.1 || Math.abs(st.vx) > 0.6 || Math.abs(st.vy) > 0.6) return true;
+      if (Math.abs(st.scale - target) > 0.01 || Math.abs(st.sv) > 0.02) return true;
+      if (Math.abs(st.rot - rotTarget) > 0.15 || Math.abs(st.rv) > 0.1) return true;
+      if (st.wave >= 0) return true;
+      if (st.mode === 'hero') return true;
+      return false;
+    });
+
+    // If the motion setting changes while the page is open, give the normal cursor back.
+    if (reducedMQ.addEventListener) {
+      reducedMQ.addEventListener('change', function () {
+        if (isReduced()) { leave(); }
+      });
+    }
+  }
+
+  /* ======================================================================
+     6. PAGE TRANSITION WIPE
+     ====================================================================== */
+  function initWipe() {
+    var wipe = document.getElementById('wipe');
+    if (!wipe) return;
+    var label = wipe.querySelector('.wipe__label');
+
+    var entering = false;
+    try {
+      entering = sessionStorage.getItem('akifWipe') === '1';
+      sessionStorage.removeItem('akifWipe');
+    } catch (err) { /* private mode */ }
+
+    if (entering && !isReduced()) {
+      wipe.classList.add('is-active');
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { wipe.classList.remove('is-active'); });
+      });
+    }
+
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) wipe.classList.remove('is-active');
+    });
+
+    if (isReduced()) return;
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.hasAttribute('download')) return;
+
+      // External links that ask for a wipe: play the wipe, then open a new tab.
+      if (a.target === '_blank' && a.hasAttribute('data-wipe-out')) {
+        var outHref = a.getAttribute('href');
+        if (!outHref || !/^https?:/i.test(outHref)) return;
+        e.preventDefault();
+        var outName = a.getAttribute('data-wipe') || 'LINK';
+        if (label) label.textContent = 'AKIF / ' + outName.toUpperCase();
+        wipe.classList.add('is-active');
+        // Open the tab now so the browser allows it, then send it to the link.
+        var tab = null;
+        try { tab = window.open('', '_blank'); } catch (err) { tab = null; }
+        window.setTimeout(function () {
+          if (tab) {
+            try { tab.opener = null; tab.location.href = outHref; } catch (err) { tab.location = outHref; }
+          } else {
+            window.open(outHref, '_blank', 'noopener');
+          }
+          wipe.classList.remove('is-active');
+        }, 440);
+        return;
+      }
+
+      if (a.target === '_blank') return;
+      var href = a.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:)/i.test(href)) return;
+
+      e.preventDefault();
+      var name = (a.getAttribute('data-wipe') || href).replace(/\.html.*$/i, '').replace(/^.*\//, '').toUpperCase();
+      if (label) label.textContent = 'AKIF / ' + (name === 'INDEX' ? 'HOME' : name);
+      try { sessionStorage.setItem('akifWipe', '1'); } catch (err) { /* ignore */ }
+      wipe.classList.add('is-active');
+      window.setTimeout(function () { window.location.href = href; }, 400);
+    });
+  }
+
+  /* ======================================================================
+     7. TEXT SPLITTING AND REVEAL
+     ====================================================================== */
+  function initSplit() {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-split]'));
+    nodes.forEach(function (el) {
+      if (el.querySelector('.in')) return; // already split
+      var mode = el.getAttribute('data-split');
+      var raw = (el.textContent || '').trim();
+      // Keep a clean accessible name after the letters are split.
+      if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', raw);
+      var chunks = mode === 'chars' ? Array.from(raw) : raw.split(/(\s+)/);
+      el.textContent = '';
+      var index = 0;
+      chunks.forEach(function (chunk) {
+        if (!chunk) return;
+        if (/^\s+$/.test(chunk)) {
+          el.appendChild(document.createTextNode(' '));
+          return;
+        }
+        var outer = document.createElement('span');
+        outer.className = 'px';
+        outer.setAttribute('aria-hidden', 'true');
+        var inner = document.createElement('span');
+        inner.className = 'in';
+        inner.textContent = chunk;
+        inner.style.setProperty('--i', index);
+        index += 1;
+        outer.appendChild(inner);
+        el.appendChild(outer);
+      });
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { el.classList.add('is-loaded'); });
+      });
+    });
+  }
+
+  function initReveal() {
+    var els = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+    if (!els.length) return;
+    if (isReduced() || !('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('is-in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.1 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
+  // Hero name letters lift near the cursor. Positions are read on pointermove only.
+  function initHeroLetters() {
+    var title = document.querySelector('.hero__name');
+    if (!title) return;
+    var letters = Array.prototype.slice.call(title.querySelectorAll('.px'));
+    if (!letters.length) return;
+    var vals = letters.map(function () { return 0; });
+    var targets = letters.map(function () { return 0; });
+    var active = false;
+
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || isReduced()) return;
+      if (window.scrollY > window.innerHeight) return;
+      for (var i = 0; i < letters.length; i++) {
+        var r = letters[i].getBoundingClientRect();
+        var dx = e.clientX - (r.left + r.width / 2);
+        var dy = e.clientY - (r.top + r.height / 2);
+        var d = Math.sqrt(dx * dx + dy * dy);
+        targets[i] = clamp(1 - d / 190, 0, 1);
+      }
+      active = true;
+      wake();
+    }, { passive: true });
+
+    AkifLoop.add(function (now, dt) {
+      if (!active) return false;
+      var moving = false;
+      for (var i = 0; i < letters.length; i++) {
+        vals[i] += (targets[i] - vals[i]) * Math.min(1, dt * 10);
+        if (Math.abs(targets[i] - vals[i]) > 0.003) moving = true;
+        letters[i].style.transform = 'translate3d(0,' + (-vals[i] * 12).toFixed(2) + 'px,0)';
+      }
+      if (!moving) { active = false; return false; }
+      return true;
+    });
+  }
+
+  /* ======================================================================
+     8. STAT GAUGES — count up from the STATS object
+     ====================================================================== */
+  function initStats() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.gauge[data-stat]'));
+    if (!cards.length) return;
+    var S = window.STATS || {};
+    var yt = S.youtube || {};
+    var asOf = yt.asOf || '';
+    var defs = {
+      subscribers: { value: yt.subscribers, frac: (yt.subscribers || 0) / 500, note: 'Corelith subscribers on YouTube. ' + asOf + '.' },
+      videos: { value: yt.videos, frac: (yt.videos || 0) / 200, note: 'Videos posted on Corelith. ' + asOf + '.' },
+      topics: { value: yt.topics, frac: (yt.topics || 0) / 5, note: 'Topics on Corelith: games, coding, chess, visuals, and logos.' }
+    };
+
+    cards.forEach(function (card) {
+      var def = defs[card.getAttribute('data-stat')];
+      if (!def || def.value == null) return;
+      var num = card.querySelector('.gauge__num');
+      var note = card.querySelector('.gauge__note');
+      var fill = card.querySelector('.gauge__fill');
+      var mark = card.querySelector('.gauge__mark');
+      if (!num || !fill) return;
+      if (note) note.textContent = def.note;
+      card.setAttribute('data-value', String(def.value));
+
+      var prog = isReduced() ? 1 : 0;
+      var counting = false;
+      var trackW = 0;
+
+      function measure() {
+        trackW = fill.parentElement ? fill.parentElement.clientWidth : 0;
+      }
+      function paint() {
+        var eased = 1 - Math.pow(1 - prog, 3);
+        var shown = Math.round(def.value * eased);
+        var txt = String(shown);
+        if (num.textContent !== txt) num.textContent = txt;
+        fill.style.transform = 'scaleX(' + (Math.max(0.001, def.frac * eased)).toFixed(4) + ')';
+        if (mark) {
+          if (!trackW) measure();
+          mark.style.transform = 'translate3d(' + (def.frac * eased * trackW).toFixed(1) + 'px,0,0)';
+        }
+      }
+
+      function start() {
+        measure();
+        if (isReduced()) { prog = 1; paint(); return; }
+        prog = 0;
+        counting = true;
+        paint();
+        wake();
+      }
+
+      // Start counting when the gauge scrolls into view.
+      if ('IntersectionObserver' in window && !isReduced()) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            io.disconnect();
+            start();
+          });
+        }, { threshold: 0.35 });
+        io.observe(card);
+      } else {
+        start();
+      }
+
+      card.addEventListener('click', start);
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); }
+      });
+
+      window.addEventListener('resize', debounce(function () { measure(); paint(); }, 150));
+
+      AkifLoop.add(function (now, dt) {
+        if (!counting) return false;
+        prog += (1 - prog) * Math.min(1, dt * 5.5);
+        if (1 - prog < 0.0015) { prog = 1; counting = false; paint(); return false; }
+        paint();
+        return true;
+      });
+    });
+  }
+
+  /* ======================================================================
+     9. FOOTER WING EASTER EGG — drag to tilt, springs back
+     ====================================================================== */
+  function initEgg() {
+    var egg = document.getElementById('egg');
+    if (!egg) return;
+    var svg = egg.querySelector('.egg__svg');
+    if (!svg) return;
+
+    var angle = 0, vel = 0, dragging = false, startX = 0, startAngle = 0, springing = false;
+
+    function paint() {
+      svg.style.transform = 'rotate(' + angle.toFixed(2) + 'deg) translateY(' + (Math.abs(angle) * 0.08).toFixed(1) + 'px)';
+    }
+
+    function spring(dt) {
+      var step = Math.min(0.033, dt || 0.016);
+      vel += (-angle * 90 - vel * 9) * step;
+      angle += vel * step;
+      paint();
+      if (!dragging && Math.abs(angle) < 0.05 && Math.abs(vel) < 0.05) {
+        angle = 0; vel = 0; paint();
+        return false;
+      }
+      return true;
+    }
+
+    egg.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      dragging = true;
+      startX = e.clientX;
+      startAngle = angle;
+      vel = 0;
+      try { egg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      e.preventDefault();
+      if (!isReduced() && !springing) { springing = true; wake(); }
+    });
+
+    egg.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      angle = clamp(startAngle + (e.clientX - startX) * 0.6, -55, 55);
+      paint();
+    });
+
+    function stop() {
+      if (!dragging) return;
+      dragging = false;
+      vel = 0;
+      if (isReduced()) {
+        angle = 0; paint();
+        return;
+      }
+      if (!springing) { springing = true; wake(); }
+    }
+    egg.addEventListener('pointerup', stop);
+    egg.addEventListener('pointercancel', stop);
+    egg.addEventListener('lostpointercapture', stop);
+
+    egg.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var dir = e.key === 'ArrowLeft' ? -1 : 1;
+      if (isReduced()) {
+        angle = 0; paint();
+        return;
+      }
+      angle = clamp(angle + dir * 12, -55, 55);
+      vel = dir * 1.6;
+      paint();
+      if (!springing) { springing = true; wake(); }
+    });
+
+    AkifLoop.add(function (now, dt) {
+      if (!springing) return false;
+      var need = spring(dt);
+      if (!need) springing = false;
+      return need;
+    });
+
+    paint();
+  }
+
+  /* ======================================================================
+     10. BACKGROUND PARALLAX — grid, marks, frame move at different speeds
+     ====================================================================== */
+  function initParallax() {
+    var layers = Array.prototype.slice.call(document.querySelectorAll('[data-depth]'));
+    if (!layers.length) return;
+    var tx = 0, ty = 0, curX = 0, curY = 0;
+    var sc = 0, curS = 0;
+    var maxScroll = 1;
+    var moving = false;
+    var active = false;
+
+    function updateMax() {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      sc = window.scrollY / maxScroll;
+    }
+
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || isReduced()) return;
+      tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      active = true;
+      wake();
+    }, { passive: true });
+
+    window.addEventListener('scroll', function () {
+      if (isReduced()) return;
+      sc = window.scrollY / maxScroll;
+      active = true;
+      wake();
+    }, { passive: true });
+
+    window.addEventListener('resize', debounce(updateMax, 150));
+    updateMax();
+
+    AkifLoop.add(function (now, dt) {
+      if (!active) return false;
+      var k = Math.min(1, dt * 5);
+      curX += (tx - curX) * k;
+      curY += (ty - curY) * k;
+      curS += (sc - curS) * k;
+
+      if (!moving) {
+        moving = true;
+        layers.forEach(function (el) { el.style.willChange = 'transform'; });
+      }
+      for (var i = 0; i < layers.length; i++) {
+        var el = layers[i];
+        var d = parseFloat(el.getAttribute('data-depth')) || 0.3;
+        var x = (-curX * 20 * d).toFixed(2);
+        var y = (-curY * 14 * d - curS * 70 * d).toFixed(2);
+        el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      }
+
+      if (Math.abs(tx - curX) < 0.002 && Math.abs(ty - curY) < 0.002 && Math.abs(sc - curS) < 0.002) {
+        active = false;
+        moving = false;
+        layers.forEach(function (el) { el.style.willChange = 'auto'; });
+        return false;
+      }
+      return true;
+    });
+  }
+
+  /* ======================================================================
+     START
+     ====================================================================== */
+  initTheme();
+  initNav();
+  initAir();
+  initCursor();
+  initWipe();
+  initSplit();
+  initReveal();
+  initHeroLetters();
+  initStats();
+  initEgg();
+  initParallax();
+})();

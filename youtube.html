@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube | Akif Khan</title>
+  <meta name="description" content="Corelith by Akif Khan. 253 subscribers and 100 videos about games, coding, chess, visuals, and logos.">
+  <meta name="theme-color" content="#F2EFE6">
+  <link rel="icon" href="data:,">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.className += ' js';
+      try {
+        if (localStorage.getItem('akif-theme') === 'dark') d.setAttribute('data-theme', 'test-cell');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="youtube">
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__ring"></span>
+    <span class="cursor__ticks"><span></span><span></span><span></span><span></span></span>
+    <span class="cursor__wave"></span>
+    <span class="cursor__dot"></span>
+    <span class="cursor__label"></span>
+  </div>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg__grid" data-depth="0.45"></div>
+    <div class="bg__marks" data-depth="0.9"></div>
+    <div class="bg__grain"></div>
+    <div class="bg__frame" data-depth="0.15">
+      <span class="bg__side bg__side--l">Wind tunnel test sheet</span>
+      <span class="bg__side bg__side--r">Akif Khan / Sheet 2026</span>
+    </div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="wm" href="index.html" aria-label="Akif Khan, home">
+      <span class="wm__l">A</span><span class="wm__l">K</span><span class="wm__l">I</span><span class="wm__l">F</span>
+    </a>
+    <div class="nav__right">
+      <div class="tele" id="tele" title="Live airspeed. It reacts to scroll and pointer speed.">
+        <span class="tele__label">AIRSPEED</span>
+        <span class="tele__val"><span id="teleVal">042</span><span class="tele__unit">kt</span></span>
+        <span class="tele__bar" aria-hidden="true"><i id="teleBar"></i></span>
+      </div>
+      <nav class="nav__links" aria-label="Main pages">
+        <a class="nav__link" href="projects.html">Projects</a>
+        <a class="nav__link" href="about.html">About</a>
+        <a class="nav__link" href="youtube.html" aria-current="page">YouTube</a>
+        <a class="nav__link" href="hobbies.html">Hobbies</a>
+        <a class="nav__link" href="links.html">Links</a>
+      </nav>
+      <button class="switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Test Cell dark mode" title="Switch between PAPER and TEST CELL">
+        <span class="switch__knob" aria-hidden="true"></span>
+        <span class="switch__opt switch__opt--paper">PAPER</span>
+        <span class="switch__opt switch__opt--cell">TEST CELL</span>
+      </button>
+      <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="navmenu" id="navMenu" aria-hidden="true" aria-label="Mobile pages">
+    <a class="navmenu__link" href="projects.html">Projects <small>01</small></a>
+    <a class="navmenu__link" href="about.html">About Me <small>02</small></a>
+    <a class="navmenu__link" href="youtube.html" aria-current="page">YouTube <small>03</small></a>
+    <a class="navmenu__link" href="hobbies.html">Hobbies <small>04</small></a>
+    <a class="navmenu__link" href="links.html">Links <small>05</small></a>
+  </div>
+
+  <main id="main">
+    <section class="pagehero">
+      <span class="pagehero__kicker">Sheet 04 / YouTube</span>
+      <h1 class="pagehero__title" data-split="chars">YouTube</h1>
+      <p class="pagehero__lede">
+        I post videos as Corelith. Over time, I have made videos about making games, coding,
+        chess, visuals, and logos. I like designing, and I like games that make me think.
+      </p>
+      <p class="pagehero__status"><i aria-hidden="true"></i> Corelith / @corelith-cd</p>
+    </section>
+
+    <!-- Numbers come from the STATS object -->
+    <section class="lab lab--yt" aria-labelledby="ytStatsTitle">
+      <div class="lab__head" data-reveal>
+        <h2 class="label" id="ytStatsTitle">Channel readout</h2>
+        <span class="label label--data">Fig. 06 / Corelith</span>
+      </div>
+
+      <div class="ytstats" data-reveal>
+        <div class="ytstat" tabindex="0" data-count="subscribers" data-cursor="replay" aria-label="YouTube subscribers, 253">
+          <span class="ytstat__k">Subscribers</span>
+          <b class="ytstat__v"><span class="ytstat__num" data-stat-text="subscribers">253</span></b>
+          <span class="ytstat__note">Corelith on YouTube. Counted in Dec 2026.</span>
+        </div>
+        <div class="ytstat" tabindex="0" data-count="videos" data-cursor="replay" aria-label="Videos posted, 100">
+          <span class="ytstat__k">Videos posted</span>
+          <b class="ytstat__v"><span class="ytstat__num" data-stat-text="videos">100</span></b>
+          <span class="ytstat__note">Videos posted on Corelith by Dec 2026.</span>
+        </div>
+      </div>
+      <p class="lab__note">Numbers come from the STATS object in js/stats.js. Update them there, not in the HTML.</p>
+    </section>
+
+    <section class="lab lab--topics" aria-labelledby="topicsTitle">
+      <div class="lab__head" data-reveal>
+        <h2 class="label" id="topicsTitle">Topics over time</h2>
+        <span class="label label--data">Fig. 07 / Five topics</span>
+      </div>
+
+      <ul class="topics" data-reveal>
+        <li>
+          <a class="topic" href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer"
+             data-cursor="open" data-tilt aria-label="Games. Open the Corelith channel on YouTube in a new tab.">
+            <span class="topic__num">01</span>
+            <span class="topic__glyph" aria-hidden="true">
+              <svg viewBox="0 0 120 90"><rect class="topic__line" x="18" y="26" width="84" height="44"/><rect class="topic__fill" x="26" y="34" width="20" height="10"/><path class="topic__line" d="M26 56h16M26 62h28M84 34v10M78 44h12"/><circle class="topic__dot" cx="86" cy="58" r="4"/><circle class="topic__dot" cx="76" cy="58" r="4"/></svg>
+            </span>
+            <h3 class="topic__name">Games</h3>
+            <p class="topic__text">Videos about making games.</p>
+            <span class="topic__go">Open channel <span aria-hidden="true">&#8594;</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="topic" href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer"
+             data-cursor="open" data-tilt aria-label="Coding. Open the Corelith channel on YouTube in a new tab.">
+            <span class="topic__num">02</span>
+            <span class="topic__glyph" aria-hidden="true">
+              <svg viewBox="0 0 120 90"><path class="topic__line" d="M44 24 L20 45 L44 66M76 24 L100 45 L76 66M68 22 L52 68"/><rect class="topic__fill" x="52" y="76" width="16" height="4"/></svg>
+            </span>
+            <h3 class="topic__name">Coding</h3>
+            <p class="topic__text">Videos about code and building things.</p>
+            <span class="topic__go">Open channel <span aria-hidden="true">&#8594;</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="topic" href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer"
+             data-cursor="open" data-tilt aria-label="Chess. Open the Corelith channel on YouTube in a new tab.">
+            <span class="topic__num">03</span>
+            <span class="topic__glyph" aria-hidden="true">
+              <svg viewBox="0 0 120 90"><path class="topic__line" d="M36 74h48M42 74v-8h36v8M46 66l4-24h20l4 24M50 42h20v-8H50zM48 34l-8-14 14 6 6-10 6 10 14-6-8 14"/><path class="topic__fill" d="M57 12h6v12h-6zM51 16h18v5H51z"/></svg>
+            </span>
+            <h3 class="topic__name">Chess</h3>
+            <p class="topic__text">Chess videos on the Corelith channel.</p>
+            <span class="topic__go">Open channel <span aria-hidden="true">&#8594;</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="topic" href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer"
+             data-cursor="open" data-tilt aria-label="Visuals. Open the Corelith channel on YouTube in a new tab.">
+            <span class="topic__num">04</span>
+            <span class="topic__glyph" aria-hidden="true">
+              <svg viewBox="0 0 120 90"><circle class="topic__line" cx="52" cy="44" r="22"/><rect class="topic__line" x="62" y="34" width="26" height="26"/><path class="topic__line" d="M28 76 L52 20 L76 76"/><circle class="topic__dot" cx="52" cy="44" r="4"/></svg>
+            </span>
+            <h3 class="topic__name">Visuals</h3>
+            <p class="topic__text">Videos about how things look.</p>
+            <span class="topic__go">Open channel <span aria-hidden="true">&#8594;</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="topic" href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer"
+             data-cursor="open" data-tilt aria-label="Logos. Open the Corelith channel on YouTube in a new tab.">
+            <span class="topic__num">05</span>
+            <span class="topic__glyph" aria-hidden="true">
+              <svg viewBox="0 0 120 90"><rect class="topic__line" x="30" y="24" width="36" height="36"/><circle class="topic__line" cx="78" cy="54" r="18"/><path class="topic__fill" d="M60 30 L82 20 L76 40 Z"/><path class="topic__line" d="M30 74h60"/></svg>
+            </span>
+            <h3 class="topic__name">Logos</h3>
+            <p class="topic__text">Videos about making logos and marks.</p>
+            <span class="topic__go">Open channel <span aria-hidden="true">&#8594;</span></span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="lab__side lab__side--row" data-reveal style="--d:1">
+        <p class="lab__note">
+          Every card opens the Corelith channel on YouTube in a new tab. Move the pointer over a card to tilt it.
+        </p>
+        <a class="btn" href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer" data-cursor="open">Corelith on YouTube <span aria-hidden="true">&#8594;</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__row">
+      <p class="footer__name">Akif Khan. Class of 2027.</p>
+      <p class="footer__links">
+        <a href="https://arslanzeyakhan.github.io/madadh-site/" target="_blank" rel="noopener noreferrer">Madadh</a><span class="footer__dot">.</span>
+        <a href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer">YouTube</a><span class="footer__dot">.</span>
+        <a href="https://github.com/akifkhan11" target="_blank" rel="noopener noreferrer">GitHub</a><span class="footer__dot">.</span>
+      </p>
+      <button class="egg" id="egg" type="button" data-cursor="drag" aria-label="Drag the wing left or right. It springs back.">
+        <svg class="egg__svg" viewBox="0 0 120 44" aria-hidden="true">
+          <path class="egg__wing" d="M6 29 C 22 8, 64 4, 114 22 C 76 35, 30 37, 6 29 Z"/>
+          <line class="egg__chord" x1="6" y1="29" x2="114" y2="22"/>
+          <circle class="egg__dot" cx="24" cy="23" r="2.2"/>
+        </svg>
+        <span class="egg__label">Drag the wing</span>
+      </button>
+    </div>
+  </footer>
+
+  <div class="wipe" id="wipe" aria-hidden="true">
+    <div class="wipe__inner">
+      <p class="wipe__label">AKIF / YOUTUBE</p>
+      <div class="wipe__bar"><i></i></div>
+    </div>
+  </div>
+
+  <script src="js/stats.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Me | Akif Khan</title>
+  <meta name="description" content="A little about Akif Khan: 12th grade at Clay High School, from India, future aerospace engineer.">
+  <meta name="theme-color" content="#F2EFE6">
+  <link rel="icon" href="data:,">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.className += ' js';
+      try {
+        if (localStorage.getItem('akif-theme') === 'dark') d.setAttribute('data-theme', 'test-cell');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="about">
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__ring"></span>
+    <span class="cursor__ticks"><span></span><span></span><span></span><span></span></span>
+    <span class="cursor__wave"></span>
+    <span class="cursor__dot"></span>
+    <span class="cursor__label"></span>
+  </div>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg__grid" data-depth="0.45"></div>
+    <div class="bg__marks" data-depth="0.9"></div>
+    <div class="bg__grain"></div>
+    <div class="bg__frame" data-depth="0.15">
+      <span class="bg__side bg__side--l">Wind tunnel test sheet</span>
+      <span class="bg__side bg__side--r">Akif Khan / Sheet 2026</span>
+    </div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="wm" href="index.html" aria-label="Akif Khan, home">
+      <span class="wm__l">A</span><span class="wm__l">K</span><span class="wm__l">I</span><span class="wm__l">F</span>
+    </a>
+    <div class="nav__right">
+      <div class="tele" id="tele" title="Live airspeed. It reacts to scroll and pointer speed.">
+        <span class="tele__label">AIRSPEED</span>
+        <span class="tele__val"><span id="teleVal">042</span><span class="tele__unit">kt</span></span>
+        <span class="tele__bar" aria-hidden="true"><i id="teleBar"></i></span>
+      </div>
+      <nav class="nav__links" aria-label="Main pages">
+        <a class="nav__link" href="projects.html">Projects</a>
+        <a class="nav__link" href="about.html" aria-current="page">About</a>
+        <a class="nav__link" href="youtube.html">YouTube</a>
+        <a class="nav__link" href="hobbies.html">Hobbies</a>
+        <a class="nav__link" href="links.html">Links</a>
+      </nav>
+      <button class="switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Test Cell dark mode" title="Switch between PAPER and TEST CELL">
+        <span class="switch__knob" aria-hidden="true"></span>
+        <span class="switch__opt switch__opt--paper">PAPER</span>
+        <span class="switch__opt switch__opt--cell">TEST CELL</span>
+      </button>
+      <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="navmenu" id="navMenu" aria-hidden="true" aria-label="Mobile pages">
+    <a class="navmenu__link" href="projects.html">Projects <small>01</small></a>
+    <a class="navmenu__link" href="about.html" aria-current="page">About Me <small>02</small></a>
+    <a class="navmenu__link" href="youtube.html">YouTube <small>03</small></a>
+    <a class="navmenu__link" href="hobbies.html">Hobbies <small>04</small></a>
+    <a class="navmenu__link" href="links.html">Links <small>05</small></a>
+  </div>
+
+  <main id="main">
+    <section class="pagehero">
+      <span class="pagehero__kicker">Sheet 03 / About Me</span>
+      <h1 class="pagehero__title" data-split="chars">About Me</h1>
+      <p class="pagehero__lede">
+        A little about who I am. I am a senior and a future aerospace engineer.
+      </p>
+      <p class="pagehero__status"><i aria-hidden="true"></i> Class of 2027 / Clay High School</p>
+    </section>
+
+    <!-- Intro, photo frame, and tilt cards -->
+    <section class="lab lab--about" aria-labelledby="aboutTitle">
+      <div class="lab__head" data-reveal>
+        <h2 class="label" id="aboutTitle">A little about me</h2>
+        <span class="label label--data">Fig. 05 / Profile</span>
+      </div>
+
+      <div class="aboutgrid">
+        <figure class="photo-frame photo-frame--portrait" data-reveal data-tilt id="aboutPhotoFrame">
+          <img class="photo-frame__img" id="aboutPhoto" alt="Photo of Akif Khan" hidden>
+          <figcaption class="photo-frame__slot" id="aboutPhotoNote">
+            <span class="photo-frame__mark" aria-hidden="true"></span>
+            Photo coming soon
+          </figcaption>
+        </figure>
+
+        <div class="aboutcopy" data-reveal style="--d:1">
+          <p class="aboutcopy__lead">I am in 12th grade at Clay High School.</p>
+          <p>I am from India, and I have lived in America for the past 4 to 5 years.</p>
+          <p>I am a senior and a future aerospace engineer. I design the front end for Madadh, and I post videos as Corelith on YouTube.</p>
+
+          <ul class="tiltcards" aria-label="Quick facts">
+            <li class="tiltcard" data-tilt tabindex="0">
+              <span class="tiltcard__k">School</span>
+              <b>Clay High School</b>
+              <span>12th grade</span>
+            </li>
+            <li class="tiltcard" data-tilt tabindex="0">
+              <span class="tiltcard__k">Roots</span>
+              <b>India to America</b>
+              <span>4 to 5 years in America</span>
+            </li>
+            <li class="tiltcard" data-tilt tabindex="0">
+              <span class="tiltcard__k">Design</span>
+              <b>Madadh</b>
+              <span>Front end and design</span>
+            </li>
+            <li class="tiltcard" data-tilt tabindex="0">
+              <span class="tiltcard__k">YouTube</span>
+              <b>Corelith</b>
+              <span>Games, coding, chess, visuals, logos</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why aerospace engineering: clean placeholder with a heading only -->
+    <section class="lab lab--why" aria-labelledby="whyTitle">
+      <div class="lab__head" data-reveal>
+        <h2 class="label" id="whyTitle">Why aerospace engineering?</h2>
+        <span class="label label--data">Fig. 06 / Placeholder</span>
+      </div>
+      <div class="whybox" data-reveal>
+        <h3 class="whybox__title">Why aerospace engineering?</h3>
+      </div>
+    </section>
+
+    <!-- Draggable timeline -->
+    <section class="lab lab--timeline" aria-labelledby="tlTitle">
+      <div class="lab__head" data-reveal>
+        <h2 class="label" id="tlTitle">Timeline</h2>
+        <span class="label label--data">Fig. 07 / Drag to move</span>
+      </div>
+
+      <div class="timeline" id="timeline" tabindex="0" role="group"
+           aria-label="Timeline. Drag or use the left and right arrow keys to move. Cards tilt toward the pointer."
+           data-cursor="drag" data-reveal>
+        <ol class="timeline__track" id="timelineTrack">
+          <li class="tcard" data-tilt tabindex="0">
+            <span class="tcard__when">Early years</span>
+            <h3 class="tcard__title">India</h3>
+            <p>I am from India.</p>
+          </li>
+          <li class="tcard" data-tilt tabindex="0">
+            <span class="tcard__when">Past 4 to 5 years</span>
+            <h3 class="tcard__title">America</h3>
+            <p>I have lived in America for the past 4 to 5 years.</p>
+          </li>
+          <li class="tcard" data-tilt tabindex="0">
+            <span class="tcard__when">Now</span>
+            <h3 class="tcard__title">12th grade</h3>
+            <p>I am in 12th grade at Clay High School.</p>
+          </li>
+          <li class="tcard" data-tilt tabindex="0">
+            <span class="tcard__when">Class of 2027</span>
+            <h3 class="tcard__title">Senior year</h3>
+            <p>I am a senior and a future aerospace engineer.</p>
+          </li>
+          <li class="tcard" data-tilt tabindex="0">
+            <span class="tcard__when">Now</span>
+            <h3 class="tcard__title">Learning CAD</h3>
+            <p>I am pursuing Autodesk and SolidWorks CAD certifications.</p>
+          </li>
+          <li class="tcard" data-tilt tabindex="0">
+            <span class="tcard__when">Now</span>
+            <h3 class="tcard__title">Madadh</h3>
+            <p>I design the front end for Madadh, an AI phone assistant for small businesses.</p>
+          </li>
+          <li class="tcard" data-tilt tabindex="0">
+            <span class="tcard__when">Over time</span>
+            <h3 class="tcard__title">Corelith</h3>
+            <p>I post videos as Corelith on YouTube.</p>
+          </li>
+        </ol>
+      </div>
+      <p class="lab__note">Drag the row or use the left and right arrow keys. On a phone, swipe the row.</p>
+    </section>
+
+    <!-- School and service: the dial and the list stay from the first build -->
+    <section class="lab" aria-labelledby="rigTitle">
+      <div class="lab__head" data-reveal>
+        <h2 class="label" id="rigTitle">School and service</h2>
+        <span class="label label--data">Fig. 08 / National Honor Society</span>
+      </div>
+
+      <div class="lab__grid">
+        <div class="lab__panel" data-reveal>
+          <div class="dial">
+            <svg class="dial__svg" viewBox="0 0 200 200" role="img" aria-label="Service hours dial for National Honor Society">
+              <circle class="dial__track" cx="100" cy="100" r="70"/>
+              <circle class="dial__fill" id="aFill" cx="100" cy="100" r="70" stroke-dasharray="439.8" stroke-dashoffset="146.6"/>
+              <text class="dial__num" id="aDialNum" x="100" y="94" text-anchor="middle" dominant-baseline="middle">80+</text>
+              <text class="dial__cap" x="100" y="118" text-anchor="middle" dominant-baseline="middle">Service hours</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="lab__side" data-reveal style="--d:1">
+          <div class="ctl">
+            <div class="ctl__top">
+              <label for="aHours">National Honor Society hours</label>
+              <output id="aHoursOut" for="aHours">80+ hours</output>
+            </div>
+            <input id="aHours" type="range" min="0" max="120" step="5" value="80">
+          </div>
+
+          <ul class="loglist">
+            <li tabindex="0">National Honor Society, 80+ service hours</li>
+            <li tabindex="0">Debate</li>
+            <li tabindex="0">Math for College Algebra teacher assistant</li>
+            <li tabindex="0">First place in a mock job interview</li>
+            <li tabindex="0">Spotlight operator for the Miss FIHS pageant</li>
+          </ul>
+
+          <p class="lab__note">
+            Drag the slider to change the ring. The starting value comes from the STATS object.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__row">
+      <p class="footer__name">Akif Khan. Class of 2027.</p>
+      <p class="footer__links">
+        <a href="https://arslanzeyakhan.github.io/madadh-site/" target="_blank" rel="noopener noreferrer">Madadh</a><span class="footer__dot">.</span>
+        <a href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer">YouTube</a><span class="footer__dot">.</span>
+        <a href="https://github.com/akifkhan11" target="_blank" rel="noopener noreferrer">GitHub</a><span class="footer__dot">.</span>
+      </p>
+      <button class="egg" id="egg" type="button" data-cursor="drag" aria-label="Drag the wing left or right. It springs back.">
+        <svg class="egg__svg" viewBox="0 0 120 44" aria-hidden="true">
+          <path class="egg__wing" d="M6 29 C 22 8, 64 4, 114 22 C 76 35, 30 37, 6 29 Z"/>
+          <line class="egg__chord" x1="6" y1="29" x2="114" y2="22"/>
+          <circle class="egg__dot" cx="24" cy="23" r="2.2"/>
+        </svg>
+        <span class="egg__label">Drag the wing</span>
+      </button>
+    </div>
+  </footer>
+
+  <div class="wipe" id="wipe" aria-hidden="true">
+    <div class="wipe__inner">
+      <p class="wipe__label">AKIF / ABOUT</p>
+      <div class="wipe__bar"><i></i></div>
+    </div>
+  </div>
+
+  <script src="js/stats.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+</html>

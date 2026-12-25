@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects | Akif Khan</title>
+  <meta name="description" content="Physics projects by Akif Khan. Projects are in progress. Drag through the deck to see each one.">
+  <meta name="theme-color" content="#F2EFE6">
+  <link rel="icon" href="data:,">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.className += ' js';
+      try {
+        if (localStorage.getItem('akif-theme') === 'dark') d.setAttribute('data-theme', 'test-cell');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="projects">
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__ring"></span>
+    <span class="cursor__ticks"><span></span><span></span><span></span><span></span></span>
+    <span class="cursor__wave"></span>
+    <span class="cursor__dot"></span>
+    <span class="cursor__label"></span>
+  </div>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg__grid" data-depth="0.45"></div>
+    <div class="bg__marks" data-depth="0.9"></div>
+    <div class="bg__grain"></div>
+    <div class="bg__frame" data-depth="0.15">
+      <span class="bg__side bg__side--l">Wind tunnel test sheet</span>
+      <span class="bg__side bg__side--r">Akif Khan / Sheet 2026</span>
+    </div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="wm" href="index.html" aria-label="Akif Khan, home">
+      <span class="wm__l">A</span><span class="wm__l">K</span><span class="wm__l">I</span><span class="wm__l">F</span>
+    </a>
+    <div class="nav__right">
+      <div class="tele" id="tele" title="Live airspeed. It reacts to scroll and pointer speed.">
+        <span class="tele__label">AIRSPEED</span>
+        <span class="tele__val"><span id="teleVal">042</span><span class="tele__unit">kt</span></span>
+        <span class="tele__bar" aria-hidden="true"><i id="teleBar"></i></span>
+      </div>
+      <nav class="nav__links" aria-label="Main pages">
+        <a class="nav__link" href="projects.html" aria-current="page">Projects</a>
+        <a class="nav__link" href="about.html">About</a>
+        <a class="nav__link" href="youtube.html">YouTube</a>
+        <a class="nav__link" href="hobbies.html">Hobbies</a>
+        <a class="nav__link" href="links.html">Links</a>
+      </nav>
+      <button class="switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Test Cell dark mode" title="Switch between PAPER and TEST CELL">
+        <span class="switch__knob" aria-hidden="true"></span>
+        <span class="switch__opt switch__opt--paper">PAPER</span>
+        <span class="switch__opt switch__opt--cell">TEST CELL</span>
+      </button>
+      <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="navmenu" id="navMenu" aria-hidden="true" aria-label="Mobile pages">
+    <a class="navmenu__link" href="projects.html" aria-current="page">Projects <small>01</small></a>
+    <a class="navmenu__link" href="about.html">About Me <small>02</small></a>
+    <a class="navmenu__link" href="youtube.html">YouTube <small>03</small></a>
+    <a class="navmenu__link" href="hobbies.html">Hobbies <small>04</small></a>
+    <a class="navmenu__link" href="links.html">Links <small>05</small></a>
+  </div>
+
+  <main id="main">
+    <section class="pagehero">
+      <span class="pagehero__kicker">Sheet 02 / Projects</span>
+      <h1 class="pagehero__title" data-split="chars">Projects</h1>
+      <p class="pagehero__lede">
+        Physics projects you can see and try. I am still working on these. Each one is in progress.
+      </p>
+      <p class="pagehero__status"><i aria-hidden="true"></i> In progress / More comes later</p>
+    </section>
+
+    <!-- Project deck: drag, swipe, arrow keys, or scroll to move. Open a card for the detail view. -->
+    <section class="lab lab--deck" aria-labelledby="deckTitle">
+      <div class="lab__head" data-reveal>
+        <h2 class="label" id="deckTitle">Project deck</h2>
+        <span class="label label--data">Fig. 04 / Three projects in progress</span>
+      </div>
+
+      <div class="deck" id="deck" tabindex="0" role="group"
+           aria-label="Project deck. Drag, swipe, use the arrow keys, or scroll to move. Open a project to see more."
+           data-cursor="drag" data-reveal>
+        <div class="deck__window">
+          <div class="deck__strip" id="deckStrip">
+            <article class="pcard is-active" data-project="0">
+              <div class="pcard__head"><span class="pcard__num">01</span><span class="pcard__state"><i aria-hidden="true"></i>In progress</span></div>
+              <canvas class="pcard__canvas" data-pcard="0" aria-label="Live drawing of air flowing over a wing shape"></canvas>
+              <h3 class="pcard__title">Airfoil flow</h3>
+              <p class="pcard__text">I am working on an airfoil flow project. I am learning how air moves around a wing shape.</p>
+              <div class="pcard__actions">
+                <button class="pcard__try" type="button" data-try="0" data-cursor="try">Try preview</button>
+                <button class="pcard__open" type="button" data-open="0" data-cursor="open">Open details <span aria-hidden="true">&#8594;</span></button>
+              </div>
+            </article>
+
+            <article class="pcard" data-project="1">
+              <div class="pcard__head"><span class="pcard__num">02</span><span class="pcard__state"><i aria-hidden="true"></i>In progress</span></div>
+              <canvas class="pcard__canvas" data-pcard="1" aria-label="Live drawing of an inverted wing with downforce arrows"></canvas>
+              <h3 class="pcard__title">Car downforce</h3>
+              <p class="pcard__text">I am studying how air pushes a car down. A wing can make downforce.</p>
+              <div class="pcard__actions">
+                <button class="pcard__try" type="button" data-try="1" data-cursor="try">Try preview</button>
+                <button class="pcard__open" type="button" data-open="1" data-cursor="open">Open details <span aria-hidden="true">&#8594;</span></button>
+              </div>
+            </article>
+
+            <article class="pcard" data-project="2">
+              <div class="pcard__head"><span class="pcard__num">03</span><span class="pcard__state"><i aria-hidden="true"></i>In progress</span></div>
+              <canvas class="pcard__canvas" data-pcard="2" aria-label="Live drawing of a CAD part with dimension lines"></canvas>
+              <h3 class="pcard__title">CAD models</h3>
+              <p class="pcard__text">I am pursuing Autodesk and SolidWorks CAD certifications. Practice models will come later.</p>
+              <div class="pcard__actions">
+                <button class="pcard__try" type="button" data-try="2" data-cursor="try">Try preview</button>
+                <button class="pcard__open" type="button" data-open="2" data-cursor="open">Open details <span aria-hidden="true">&#8594;</span></button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="deck__bar">
+          <button class="deck__arrow" id="deckPrev" type="button" aria-label="Previous project" data-cursor="open">&#8592;</button>
+          <span class="deck__count"><b id="deckNow">01</b> / 03</span>
+          <span class="deck__hint">Drag, swipe, arrows, or scroll</span>
+          <button class="deck__arrow" id="deckNext" type="button" aria-label="Next project" data-cursor="open">&#8594;</button>
+        </div>
+      </div>
+
+      <!-- Detail view: opens with a smooth expand. -->
+      <div class="pdetail" id="pDetail" aria-hidden="true">
+        <div class="pdetail__inner">
+          <div class="pdetail__body">
+            <div class="pdetail__side">
+              <span class="pdetail__state"><i aria-hidden="true"></i>In progress</span>
+              <h3 class="pdetail__title" id="pDetailTitle">Airfoil flow</h3>
+              <p class="pdetail__text" id="pDetailText"></p>
+              <div class="pdetail__actions">
+                <button class="btn" id="pDetailTry" type="button" data-cursor="try">Try the model <span aria-hidden="true">&#8594;</span></button>
+                <button class="btn btn--ghost" id="pDetailClose" type="button" data-cursor="open">Close</button>
+              </div>
+            </div>
+            <div class="pdetail__panel">
+              <canvas class="lab__canvas" id="pDetailCanvas" aria-label="Large live drawing of the selected project"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downforce test rig: the simple model with two sliders -->
+    <section class="lab lab--rig" aria-labelledby="rigTitle">
+      <div class="lab__head" data-reveal>
+        <h2 class="label" id="rigTitle">Downforce test rig</h2>
+        <span class="label label--data">Fig. 05 / Simple model</span>
+      </div>
+
+      <div class="lab__grid">
+        <div class="lab__panel" data-reveal>
+          <canvas class="lab__canvas" id="pCanvas" width="960" height="540"
+                  aria-label="Drawing of airflow over an inverted wing. It changes with the two sliders."></canvas>
+        </div>
+
+        <div class="lab__side" data-reveal style="--d:1">
+          <div class="ctl">
+            <div class="ctl__top">
+              <label for="pSpeed">Airspeed</label>
+              <output id="pSpeedOut" for="pSpeed">160 km/h</output>
+            </div>
+            <input id="pSpeed" type="range" min="40" max="300" step="10" value="160">
+          </div>
+
+          <div class="ctl">
+            <div class="ctl__top">
+              <label for="pAoa">Angle of attack</label>
+              <output id="pAoaOut" for="pAoa">6 degrees</output>
+            </div>
+            <input id="pAoa" type="range" min="0" max="14" step="1" value="6">
+          </div>
+
+          <div class="lab__readout">
+            <div class="lab__metric"><span>Downforce index</span><strong id="pDownOut">1.46</strong></div>
+            <div class="lab__metric"><span>Lift coefficient (est.)</span><strong id="pClOut" class="is-live">0.66</strong></div>
+          </div>
+
+          <p class="lab__note">
+            This is a simple model. It is not real CFD. The downforce index uses speed squared times
+            the lift coefficient. The wing is drawn upside down, like a car wing.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__row">
+      <p class="footer__name">Akif Khan. Class of 2027.</p>
+      <p class="footer__links">
+        <a href="https://arslanzeyakhan.github.io/madadh-site/" target="_blank" rel="noopener noreferrer">Madadh</a><span class="footer__dot">.</span>
+        <a href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer">YouTube</a><span class="footer__dot">.</span>
+        <a href="https://github.com/akifkhan11" target="_blank" rel="noopener noreferrer">GitHub</a><span class="footer__dot">.</span>
+      </p>
+      <button class="egg" id="egg" type="button" data-cursor="drag" aria-label="Drag the wing left or right. It springs back.">
+        <svg class="egg__svg" viewBox="0 0 120 44" aria-hidden="true">
+          <path class="egg__wing" d="M6 29 C 22 8, 64 4, 114 22 C 76 35, 30 37, 6 29 Z"/>
+          <line class="egg__chord" x1="6" y1="29" x2="114" y2="22"/>
+          <circle class="egg__dot" cx="24" cy="23" r="2.2"/>
+        </svg>
+        <span class="egg__label">Drag the wing</span>
+      </button>
+    </div>
+  </footer>
+
+  <div class="wipe" id="wipe" aria-hidden="true">
+    <div class="wipe__inner">
+      <p class="wipe__label">AKIF / PROJECTS</p>
+      <div class="wipe__bar"><i></i></div>
+    </div>
+  </div>
+
+  <script src="js/stats.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+</html>
