@@ -134,9 +134,13 @@
             <span class="wind-label" id="windLabel">Wind off</span>
           </button>
           <button class="strip__btn" id="throwBtn" type="button">Throw plane <span aria-hidden="true">&#8635;</span></button>
-          <a class="cue" href="#index" aria-label="Go to the index">Index <span aria-hidden="true">&#8595;</span></a>
         </div>
       </div>
+
+      <a class="hero__scroll" href="#readouts" id="heroScroll">
+        Scroll down to see more
+        <span class="hero__scroll-arrow" aria-hidden="true">&#8595;</span>
+      </a>
     </section>
 
     <!-- ================= READOUT GAUGES ================= -->
@@ -150,18 +154,21 @@
           <span class="gauge__label">YouTube subscribers</span>
           <span class="gauge__value"><span class="gauge__num">253</span><span class="gauge__unit">Corelith</span></span>
           <span class="gauge__scale" aria-hidden="true"><i class="gauge__fill"></i><b class="gauge__mark"></b></span>
+          <span class="pill gauge__pill">Click to count again</span>
           <span class="gauge__note"></span>
         </li>
         <li class="gauge" data-stat="videos" data-cursor="replay" tabindex="0" aria-label="Videos posted, 100. Click to count again.">
           <span class="gauge__label">Videos posted</span>
           <span class="gauge__value"><span class="gauge__num">100</span><span class="gauge__unit">Corelith</span></span>
           <span class="gauge__scale" aria-hidden="true"><i class="gauge__fill"></i><b class="gauge__mark"></b></span>
+          <span class="pill gauge__pill">Click to count again</span>
           <span class="gauge__note"></span>
         </li>
         <li class="gauge" data-stat="topics" data-cursor="replay" tabindex="0" aria-label="Channel topics, 5. Click to count again.">
           <span class="gauge__label">Channel topics</span>
           <span class="gauge__value"><span class="gauge__num">5</span><span class="gauge__unit">Topics</span></span>
           <span class="gauge__scale" aria-hidden="true"><i class="gauge__fill"></i><b class="gauge__mark"></b></span>
+          <span class="pill gauge__pill">Click to count again</span>
           <span class="gauge__note"></span>
         </li>
       </ul>
@@ -183,6 +190,7 @@
               <span class="row__body">
                 <span class="row__title">Projects.</span>
                 <span class="row__desc">Physics you can see and try.</span>
+                <span class="row__more">Click to see more</span>
               </span>
               <span class="row__arrow" aria-hidden="true">&#8594;</span>
             </a>
@@ -194,6 +202,7 @@
               <span class="row__body">
                 <span class="row__title">About Me.</span>
                 <span class="row__desc">A little about who I am.</span>
+                <span class="row__more">Click to see more</span>
               </span>
               <span class="row__arrow" aria-hidden="true">&#8594;</span>
             </a>
@@ -205,6 +214,7 @@
               <span class="row__body">
                 <span class="row__title">YouTube.</span>
                 <span class="row__desc">Games, coding, chess, visuals, and logos as Corelith.</span>
+                <span class="row__more">Click to see more</span>
               </span>
               <span class="row__arrow" aria-hidden="true">&#8594;</span>
             </a>
@@ -216,6 +226,7 @@
               <span class="row__body">
                 <span class="row__title">Hobbies.</span>
                 <span class="row__desc">Football, chess, and design.</span>
+                <span class="row__more">Click to see more</span>
               </span>
               <span class="row__arrow" aria-hidden="true">&#8594;</span>
             </a>
@@ -227,13 +238,14 @@
               <span class="row__body">
                 <span class="row__title">Links.</span>
                 <span class="row__desc">Madadh, YouTube, and GitHub.</span>
+                <span class="row__more">Click to see more</span>
               </span>
               <span class="row__arrow" aria-hidden="true">&#8594;</span>
             </a>
           </li>
         </ul>
 
-        <aside class="index__preview" aria-hidden="true" data-reveal style="--d:1">
+        <aside class="index__preview" aria-hidden="true">
           <div class="preview__stage">
             <canvas data-preview="projects"></canvas>
             <canvas data-preview="about"></canvas>
@@ -259,14 +271,7 @@
         <a href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer">YouTube</a><span class="footer__dot">.</span>
         <a href="https://github.com/akifkhan11" target="_blank" rel="noopener noreferrer">GitHub</a><span class="footer__dot">.</span>
       </p>
-      <button class="egg" id="egg" type="button" data-cursor="drag" aria-label="Drag the wing left or right. It springs back.">
-        <svg class="egg__svg" viewBox="0 0 120 44" aria-hidden="true">
-          <path class="egg__wing" d="M6 29 C 22 8, 64 4, 114 22 C 76 35, 30 37, 6 29 Z"/>
-          <line class="egg__chord" x1="6" y1="29" x2="114" y2="22"/>
-          <circle class="egg__dot" cx="24" cy="23" r="2.2"/>
-        </svg>
-        <span class="egg__label">Drag the wing</span>
-      </button>
+      <a class="backtop" href="#main">Back to top <span aria-hidden="true">&#8593;</span></a>
     </div>
   </footer>
 

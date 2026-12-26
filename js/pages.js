@@ -34,9 +34,9 @@
   function pal() {
     return window.AkifTheme ? window.AkifTheme.palette() : {
       mode: 'paper', bg: '#F2EFE6', ink: '#363635', ebony: '#595A4A', green: '#81E979',
-      acid: '#B0FE76', stall: '#B44A12', line: 'rgba(89,90,74,0.45)', lineSoft: 'rgba(89,90,74,0.20)',
-      grid: 'rgba(89,90,74,0.13)', flowFar: 'rgba(110,214,104,0.52)', flowMain: 'rgba(78,190,74,0.88)',
-      wingFill: 'rgba(129,233,121,0.22)', wingStroke: '#363635', chord: 'rgba(54,54,53,0.48)',
+      acid: '#B0FE76', stall: '#B44A12', line: 'rgba(54,54,53,0.62)', lineSoft: 'rgba(54,54,53,0.30)',
+      grid: 'rgba(89,90,74,0.07)', flowFar: 'rgba(78,170,74,0.72)', flowMain: 'rgba(78,190,74,0.95)',
+      wingFill: 'rgba(129,233,121,0.22)', wingStroke: '#363635', chord: 'rgba(54,53,53,0.72)',
       arc: '#B44A12', label: '#595A4A', labelStrong: '#363635',
       fillSoft: 'rgba(129,233,121,0.20)', fillStrong: 'rgba(129,233,121,0.55)'
     };
@@ -77,9 +77,9 @@
     c.stroke();
   }
   function cornerMarks(c, w, h, p) {
-    var m = 10, len = 9;
-    c.strokeStyle = p.line;
-    c.lineWidth = 1;
+    var m = 10, len = 10;
+    c.strokeStyle = p.labelStrong;
+    c.lineWidth = 1.6;
     c.beginPath();
     c.moveTo(m, m + len); c.lineTo(m, m); c.lineTo(m + len, m);
     c.moveTo(w - m - len, m); c.lineTo(w - m, m); c.lineTo(w - m, m + len);
@@ -111,9 +111,11 @@
     return { up: up, lo: lo };
   })();
 
-  function drawWing(c, p, cx, cy, chord, aoaDeg) {
+  // invert = true turns the wing upside down (camber points down) for downforce.
+  function drawWing(c, p, cx, cy, chord, aoaDeg, invert) {
     var a = aoaDeg * Math.PI / 180, cosA = Math.cos(a), sinA = Math.sin(a);
     function place(px, py) {
+      if (invert) py = -py;
       var xx = px - 0.25;
       var X = xx * cosA + py * sinA;
       var Y = -xx * sinA + py * cosA;
@@ -289,7 +291,7 @@
     }
     c.restore();
 
-    drawWing(c, p, cx, cy, chord, -aoa);
+    drawWing(c, p, cx, cy, chord, -aoa, true);
 
     var force = clamp(0.35 + (aoa / 14) * 0.5 + Math.sin(t * 1.1) * 0.04 + demo * 0.15, 0.2, 0.95);
     var ax = cx, ay = cy + chord * 0.38;
@@ -402,6 +404,7 @@
     var deck = document.getElementById('deck');
     if (!deck) return;
     var strip = document.getElementById('deckStrip');
+    var win = deck.querySelector('.deck__window');
     var cards = Array.prototype.slice.call(deck.querySelectorAll('.pcard'));
     var n = cards.length;
     if (!strip || !n) return;
@@ -421,8 +424,11 @@
     var detailDemo = 0;
     var dragging = false, moved = 0, startX = 0, curDx = 0, lastWheel = 0;
 
+    // Move the strip by one full card width per step. Using pixels avoids a
+    // wrong offset when the strip itself is only as wide as the window.
+    function cardW() { return win ? win.clientWidth : deck.clientWidth; }
     function setStrip(dx) {
-      strip.style.transform = 'translate3d(calc(' + (-idx * 100 / n) + '% + ' + (dx || 0).toFixed(1) + 'px),0,0)';
+      strip.style.transform = 'translate3d(' + (-idx * cardW() + (dx || 0)).toFixed(1) + 'px,0,0)';
     }
 
     function go(next) {
@@ -519,7 +525,7 @@
       var dx = e.clientX - startX;
       moved = Math.max(moved, Math.abs(dx));
       curDx = dx;
-      strip.style.transform = 'translate3d(calc(' + (-idx * 100 / n) + '% + ' + (dx * 0.85).toFixed(1) + 'px),0,0)';
+      strip.style.transform = 'translate3d(' + (-idx * cardW() + dx * 0.85).toFixed(1) + 'px,0,0)';
     });
     deck.addEventListener('pointerup', endDrag);
     deck.addEventListener('pointercancel', endDrag);
@@ -652,7 +658,7 @@
       }
       ctx.setLineDash([]);
 
-      drawWing(ctx, p, cx, cy, chord, -a);
+      drawWing(ctx, p, cx, cy, chord, -a, true);
 
       var cl = 2 * Math.PI * sinA;
       var force = (v / 100) * (v / 100) * cl;
@@ -750,6 +756,26 @@
       else if (e.key === 'Home') { e.preventDefault(); tl.scrollLeft = 0; }
       else if (e.key === 'End') { e.preventDefault(); tl.scrollLeft = tl.scrollWidth; }
     });
+
+    // Arrow buttons give a clear way to move the timeline without dragging.
+    var tlPrev = document.getElementById('tlPrev');
+    var tlNext = document.getElementById('tlNext');
+    function tlStep(dir) {
+      var card = tl.querySelector('.tcard');
+      var step = card ? card.getBoundingClientRect().width + 14 : 280;
+      if (tl.scrollTo) tl.scrollTo({ left: tl.scrollLeft + dir * step, behavior: isReduced() ? 'auto' : 'smooth' });
+      else tl.scrollLeft += dir * step;
+    }
+    function tlSync() {
+      var max = Math.max(0, tl.scrollWidth - tl.clientWidth);
+      if (tlPrev) tlPrev.disabled = tl.scrollLeft <= 2;
+      if (tlNext) tlNext.disabled = tl.scrollLeft >= max - 2;
+    }
+    if (tlPrev) tlPrev.addEventListener('click', function () { tlStep(-1); });
+    if (tlNext) tlNext.addEventListener('click', function () { tlStep(1); });
+    tl.addEventListener('scroll', tlSync, { passive: true });
+    window.addEventListener('resize', debounce(tlSync, 150));
+    tlSync();
   }
 
   /* ======================================================================
@@ -814,6 +840,11 @@
      5. LINKS — big rows with a changing live preview
      ====================================================================== */
   function drawLinkPreview(key, c, w, h, t, p) {
+    // Solid fill first, so the grid stays light and the text reads clearly.
+    c.save();
+    c.fillStyle = p.bg;
+    c.fillRect(0, 0, w, h);
+    c.restore();
     grid(c, w, h, p);
     cornerMarks(c, w, h, p);
     var S = (window.STATS && window.STATS.youtube) || { subscribers: 253, videos: 100, topics: 5 };
@@ -850,15 +881,15 @@
       }
       var tx = w * 0.5;
       write(c, 'MADADH', tx, h * 0.36, Math.round(clamp(w * 0.085, 26, 46)), p.labelStrong, 'left', 900, DISP);
-      write(c, 'AI PHONE ASSISTANT', tx, h * 0.36 + 22, Math.min(12, w * 0.03 + 7), p.label, 'left', 600);
-      write(c, 'FOR SMALL BUSINESSES', tx, h * 0.36 + 40, Math.min(12, w * 0.03 + 7), p.label, 'left', 600);
+      write(c, 'AI PHONE ASSISTANT', tx, h * 0.36 + 24, Math.min(14, w * 0.032 + 8), p.labelStrong, 'left', 700);
+      write(c, 'FOR SMALL BUSINESSES', tx, h * 0.36 + 44, Math.min(14, w * 0.032 + 8), p.labelStrong, 'left', 700);
 
       c.fillStyle = p.lineSoft;
       c.fillRect(tx, h * 0.64, w * 0.36, 3);
       c.fillStyle = p.flowMain;
       c.fillRect(tx, h * 0.64, w * 0.36 * (0.55 + 0.25 * Math.sin(t * 1.4)), 3);
-      write(c, 'FRONT END + DESIGN', tx, h * 0.64 + 22, 11, p.label, 'left', 600);
-      write(c, 'MADADH-SITE', 24, h - 20, 11, p.label, 'left', 600);
+      write(c, 'FRONT END + DESIGN', tx, h * 0.64 + 24, 12.5, p.labelStrong, 'left', 700);
+      write(c, 'MADADH-SITE', 24, h - 20, 12.5, p.labelStrong, 'left', 700);
     } else if (key === 'youtube') {
       // Play tile + channel numbers.
       var ts = Math.min(w * 0.24, h * 0.42);
@@ -879,10 +910,10 @@
       c.fill();
 
       var rx = w * 0.48, rEnd = w * 0.9;
-      write(c, 'CORELITH', rx, h * 0.28, 13, p.labelStrong, 'left', 700);
+      write(c, 'CORELITH', rx, h * 0.28, 15, p.labelStrong, 'left', 800);
       write(c, String(S.subscribers), rx, h * 0.56, Math.round(clamp(w * 0.15, 40, 64)), p.labelStrong, 'left', 900, DISP);
-      write(c, 'SUBSCRIBERS', rEnd, h * 0.5, 11, p.label, 'right', 600);
-      write(c, S.videos + ' VIDEOS', rEnd, h * 0.56, 14, p.labelStrong, 'right', 700);
+      write(c, 'SUBSCRIBERS', rEnd, h * 0.5, 12.5, p.labelStrong, 'right', 700);
+      write(c, S.videos + ' VIDEOS', rEnd, h * 0.56, 15, p.labelStrong, 'right', 800);
 
       // Topic labels in two short rows so they never overlap.
       var topics = ['GAMES', 'CODING', 'CHESS', 'VISUALS', 'LOGOS'];
@@ -895,9 +926,9 @@
           c.fillStyle = p.fillSoft;
           c.fillRect(tx, ty, step - 6, 20);
         }
-        write(c, topics[k], tx + 3, ty + 14, 9, k === lit ? p.labelStrong : p.label, 'left', 600);
+        write(c, topics[k], tx + 3, ty + 14, 10, p.labelStrong, 'left', k === lit ? 800 : 600);
       }
-      write(c, 'YOUTUBE / @CORELITH-CD', 24, h - 20, 11, p.label, 'left', 600);
+      write(c, 'YOUTUBE / @CORELITH-CD', 24, h - 20, 12.5, p.labelStrong, 'left', 700);
     } else {
       // GitHub: code brackets and lines.
       write(c, '{ }', w * 0.14, h * 0.5, Math.round(clamp(w * 0.2, 46, 88)), p.labelStrong, 'left', 900, DISP);
@@ -908,8 +939,8 @@
         c.fillRect(sx + (n % 2) * 14, sy + n * 18, lineW, 4);
       }
       write(c, 'AKIFKHAN11', sx, h * 0.74, Math.round(clamp(w * 0.06, 20, 32)), p.labelStrong, 'left', 800, DISP);
-      write(c, 'CODE + PROJECTS', sx, h * 0.74 + 20, 11, p.label, 'left', 600);
-      write(c, 'GITHUB', 24, h - 20, 11, p.label, 'left', 600);
+      write(c, 'CODE + PROJECTS', sx, h * 0.74 + 22, 12.5, p.labelStrong, 'left', 700);
+      write(c, 'GITHUB', 24, h - 20, 12.5, p.labelStrong, 'left', 700);
     }
   }
 
@@ -1014,8 +1045,9 @@
     markActive('madadh');
     rows[0].classList.add('is-active');
     Object.keys(canvases).forEach(function (k) { canvases[k].canvas.classList.toggle('is-active', k === active); });
+    visible = true;
     sizeCanvases();
-    if (isReduced()) drawOnce();
+    drawOnce(); // Draw at once so the panel is never empty on first paint.
     wake();
   }
 

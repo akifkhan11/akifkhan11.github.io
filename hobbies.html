@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hobbies | Akif Khan</title>
-  <meta name="description" content="Hobbies of Akif Khan: football, chess, and graphic design. Three small games you can play.">
+  <meta name="description" content="Hobbies of Akif Khan: football photos and a code portrait, chess puzzles, and a graphic design colour wheel.">
   <meta name="theme-color" content="#F2EFE6">
   <link rel="icon" href="data:,">
   <script>
@@ -84,52 +84,87 @@
       <span class="pagehero__kicker">Sheet 05 / Hobbies</span>
       <h1 class="pagehero__title" data-split="chars">Hobbies</h1>
       <p class="pagehero__lede">
-        Football, chess, and design. Three things I like to do. Each one is a small game you can play. Use the arrows or swipe to move between them.
+        Football photos, chess, and design. Three things I like to do. Chess and design are small games you can play. Use the arrows or swipe to move between them.
       </p>
-      <p class="pagehero__status"><i aria-hidden="true"></i> Three games / Football, chess, and design</p>
+      <p class="pagehero__status"><i aria-hidden="true"></i> Three hobbies / Football, chess, and design</p>
     </section>
 
     <section class="lab lab--showcase" aria-labelledby="showTitle">
       <div class="lab__head" data-reveal>
         <h2 class="label" id="showTitle">Hobbies showcase</h2>
-        <span class="label label--data">Fig. 08 / Play the three hobbies</span>
+        <span class="label label--data">Fig. 08 / Football gallery, chess, and design</span>
       </div>
 
       <div class="hobbies" id="showcase" tabindex="0" role="group"
-           aria-label="Hobbies showcase. Play football, chess, and graphic design. Use the arrow buttons, the left and right arrow keys, or swipe on the title to switch hobbies."
+           aria-label="Hobbies showcase. See football photos and a code portrait, play chess, and try graphic design. Use the arrow buttons, the left and right arrow keys, or swipe on the title to switch hobbies."
            data-reveal>
         <div class="hobbies__top">
-          <p class="hobbies__cue">Swipe to see more, or press the arrow.</p>
+          <p class="hobbies__cue">Swipe to see more, or press the arrow, to move between Football, Chess, Graphic Design.</p>
+          <span class="pill hobbies__pill">Drag or swipe</span>
           <span class="hobbies__count" id="hNow" aria-live="polite">1 of 3</span>
         </div>
 
-        <!-- 1. Football: swipe to score -->
+        <!-- 1. Football: code portrait and photo gallery -->
         <section class="hpanel is-active" data-slide="0" aria-labelledby="ftTitle">
           <header class="hpanel__head" data-swipe>
             <h3 class="hpanel__title" id="ftTitle">FOOTBALL</h3>
-            <p class="hpanel__sub">Swipe to score. Drag from the ball toward the goal.</p>
+            <p class="hpanel__sub">I play as a forward on the JV soccer team. My team went 7-1-2 and won the 2026 JV tournament.</p>
           </header>
-          <div class="foot">
-            <div class="hgame__stage foot__stage" id="footStage">
-              <canvas class="hcanvas" id="hCanvas" tabindex="0" data-cursor="shoot"
-                aria-label="Football pitch. Drag from the ball toward the goal and let go to shoot. With a keyboard, use the arrow keys to aim and Space to shoot."></canvas>
+          <div class="hgame galwrap">
+            <div class="portrait">
+              <div class="portrait__stage">
+                <canvas class="portrait__canvas" id="portraitCanvas" tabindex="0"
+                  aria-label="Code portrait of Akif in a blue Clay High jersey, number 12, holding a trophy in front of a goal net. Move the pointer to part the dots, click to send a ripple, or use Space to send a ripple from the keyboard."></canvas>
+                <span class="pill portrait__tag">Code portrait</span>
+              </div>
+              <p class="portrait__cap"><strong>Code portrait.</strong> Click a photo below to see more.</p>
+              <p class="portrait__note">Dots sampled from my trophy photo. Move the pointer, click, or scroll.</p>
             </div>
-            <div class="foot__hud">
-              <p class="foot__score"><span>Goals <b id="ftGoals">0</b></span><span>Shots <b id="ftShots">0</b></span></p>
-              <p class="hmsg foot__msg" id="ftMsg" aria-live="polite">Drag from the ball toward the goal.</p>
-              <button class="hbtn" id="ftReset" type="button">Reset</button>
+
+            <div class="gal">
+              <div class="gal__row" id="galRow" role="group" aria-label="Football photo gallery. Four photos and one video.">
+                <button class="galcard" type="button" data-item="0" aria-haspopup="dialog" aria-label="The JV squad of 2026. Click to see more.">
+                  <span class="galcard__thumb"><img src="assets/soccer/jv-squad-2026.jpg" alt="The JV squad of 2026" loading="lazy" decoding="async"></span>
+                  <span class="galcard__cap">The JV squad of 2026</span>
+                  <span class="galcard__more">Click to see more</span>
+                </button>
+                <button class="galcard" type="button" data-item="1" aria-haspopup="dialog" aria-label="My first yellow card, video. Click to see more.">
+                  <span class="galcard__thumb"><img src="assets/soccer/first-yellow-card-poster.jpg" alt="My first yellow card" loading="lazy" decoding="async"><span class="pill galcard__badge">Video</span></span>
+                  <span class="galcard__cap">My first yellow card</span>
+                  <span class="galcard__more">Click to see more</span>
+                </button>
+                <button class="galcard" type="button" data-item="2" aria-haspopup="dialog" aria-label="Winning the JV tournament with my coach. Click to see more.">
+                  <span class="galcard__thumb"><img src="assets/soccer/jv-tournament-coach.jpg" alt="Winning the JV tournament with my coach" loading="lazy" decoding="async"></span>
+                  <span class="galcard__cap">Winning the JV tournament with my coach</span>
+                  <span class="galcard__more">Click to see more</span>
+                </button>
+                <button class="galcard" type="button" data-item="3" aria-haspopup="dialog" aria-label="The whole squad winning it together. Click to see more.">
+                  <span class="galcard__thumb"><img src="assets/soccer/whole-squad-tournament.jpg" alt="The whole squad winning it together" loading="lazy" decoding="async"></span>
+                  <span class="galcard__cap">The whole squad winning it together</span>
+                  <span class="galcard__more">Click to see more</span>
+                </button>
+              </div>
+              <p class="gal__hint">Swipe sideways to see all four photos.</p>
             </div>
-            <p class="chess__tip">Keyboard: click the pitch, arrow keys aim and set power, Space shoots.</p>
-          </div>
-          <div class="foot__foot">
-            <figure class="photo-frame photo-frame--squad">
-              <img class="photo-frame__img" id="squadPhoto" data-src="" alt="Akif's squad photo" hidden>
-              <figcaption class="photo-frame__slot" id="squadNote">
-                <span class="photo-frame__mark" aria-hidden="true"></span>
-                Squad photo coming soon
-              </figcaption>
-            </figure>
-            <p>I play as a forward on the JV soccer team. My team went 7-1-2 and won the 2026 JV tournament.</p>
+
+            <div class="lightbox" id="galView" hidden role="dialog" aria-modal="true" aria-labelledby="galCap">
+              <div class="lightbox__panel">
+                <div class="lightbox__bar">
+                  <span class="lightbox__count" id="galCount">1 of 4</span>
+                  <button class="lightbox__close" id="galClose" type="button">Close <span aria-hidden="true">&#215;</span></button>
+                </div>
+                <div class="lightbox__stage" id="galStage">
+                  <img class="lightbox__media" id="galImg" alt="" hidden>
+                  <video class="lightbox__media" id="galVideo" controls playsinline preload="metadata" hidden></video>
+                  <button class="lightbox__play" id="galPlay" type="button" hidden aria-label="Play video"><span>Play</span></button>
+                  <div class="lightbox__nav">
+                    <button class="lightbox__arrow" id="galPrev" type="button" aria-label="Previous photo">&#8592;</button>
+                    <button class="lightbox__arrow" id="galNext" type="button" aria-label="Next photo">&#8594;</button>
+                  </div>
+                </div>
+                <p class="lightbox__cap" id="galCap">The JV squad of 2026</p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -140,21 +175,73 @@
             <p class="hpanel__sub">Find mate in one. Click a piece, then click the square.</p>
           </header>
           <div class="hgame chess">
-            <div class="chess__stage" id="chessStage" data-cursor="move">
-              <canvas class="hcanvas" id="hChess" data-cursor="move" aria-hidden="true"></canvas>
-              <div class="chessgrid" id="chessGrid" role="group" aria-label="Chess board. Pick a white piece, then pick its target square."></div>
-            </div>
-            <div class="chess__side">
-              <p class="chess__turn" id="chessTurn">Puzzle 1 of 3. White to move.</p>
-              <p class="hmsg" id="chessMsg" aria-live="polite">Pick a white piece.</p>
-              <div class="hbtns">
-                <button class="hbtn" id="chessHint" type="button">Hint</button>
-                <button class="hbtn" id="chessReset" type="button">Reset</button>
-                <button class="hbtn hbtn--solid" id="chessNext" type="button">Next puzzle</button>
+            <!-- Left: mate in one puzzle -->
+            <div class="chess__puzzle">
+              <div class="chess__stage" id="chessStage" data-cursor="move">
+                <canvas class="hcanvas" id="hChess" data-cursor="move" aria-hidden="true"></canvas>
+                <div class="chessgrid" id="chessGrid" role="group" aria-label="Chess board. Pick a white piece, then pick its target square."></div>
               </div>
-              <p class="chess__note">I play chess, and I post chess videos as Corelith on YouTube.</p>
-              <p class="chess__tip">Keyboard: Tab to a piece, then use the arrow keys to move the square and Enter to pick or place.</p>
+              <div class="chess__side">
+                <p class="chess__turn" id="chessTurn">Puzzle 1 of 3. White to move.</p>
+                <p class="hmsg" id="chessMsg" aria-live="polite">Pick a white piece.</p>
+                <div class="hbtns">
+                  <button class="hbtn" id="chessHint" type="button">Hint</button>
+                  <button class="hbtn" id="chessReset" type="button">Reset</button>
+                  <button class="hbtn hbtn--solid" id="chessNext" type="button">Next puzzle</button>
+                </div>
+                <p class="chess__tip">Keyboard: Tab to a piece, then use the arrow keys to move the square and Enter to pick or place.</p>
+              </div>
             </div>
+
+            <!-- Right: three Corelith chess videos. Each card opens YouTube in a new tab. -->
+            <aside class="chess__videos" aria-labelledby="cvidsTitle">
+              <div class="cvids__head">
+                <h4 class="cvids__title" id="cvidsTitle">Watch my chess videos</h4>
+                <p class="cvids__note">I play chess, and I post chess videos as Corelith on YouTube.</p>
+              </div>
+              <div class="cvids">
+                <a class="vidcard" href="https://www.youtube.com/watch?v=EBVhGEaFJ70" target="_blank" rel="noopener noreferrer" data-cursor="watch"
+                  aria-label="I Was Not Ready for Grook... 3.7K views. Click to watch on YouTube.">
+                  <span class="vidcard__thumb">
+                    <img src="https://i.ytimg.com/vi/EBVhGEaFJ70/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                    <span class="vidcard__play" aria-hidden="true"></span>
+                  </span>
+                  <span class="vidcard__body">
+                    <span class="vidcard__title">I Was Not Ready for Grook...</span>
+                    <span class="vidcard__views">3.7K views</span>
+                    <span class="vidcard__more">Click to watch</span>
+                  </span>
+                </a>
+                <a class="vidcard" href="https://www.youtube.com/watch?v=f8fh8bKk8IU" target="_blank" rel="noopener noreferrer" data-cursor="watch"
+                  aria-label="Why is 300 ELO Chess SO Hard? (I Keep Losing...) 1.4K views. Click to watch on YouTube.">
+                  <span class="vidcard__thumb">
+                    <img src="https://i.ytimg.com/vi/f8fh8bKk8IU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                    <span class="vidcard__play" aria-hidden="true"></span>
+                  </span>
+                  <span class="vidcard__body">
+                    <span class="vidcard__title">Why is 300 ELO Chess SO Hard? (I Keep Losing...)</span>
+                    <span class="vidcard__views">1.4K views</span>
+                    <span class="vidcard__more">Click to watch</span>
+                  </span>
+                </a>
+                <a class="vidcard" href="https://www.youtube.com/watch?v=n3XB3yTf0rU" target="_blank" rel="noopener noreferrer" data-cursor="watch"
+                  aria-label="Chess Is Harder Than I Thought... (300 ELO) 1.1K views. Click to watch on YouTube.">
+                  <span class="vidcard__thumb">
+                    <img src="https://i.ytimg.com/vi/n3XB3yTf0rU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                    <span class="vidcard__play" aria-hidden="true"></span>
+                  </span>
+                  <span class="vidcard__body">
+                    <span class="vidcard__title">Chess Is Harder Than I Thought... (300 ELO)</span>
+                    <span class="vidcard__views">1.1K views</span>
+                    <span class="vidcard__more">Click to watch</span>
+                  </span>
+                </a>
+              </div>
+              <div class="cvids__foot">
+                <a class="hbtn hbtn--solid cvids__all" href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer">See all videos on Corelith</a>
+                <p class="cvids__date">Views checked Dec 25, 2026.</p>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -253,14 +340,7 @@
         <a href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer">YouTube</a><span class="footer__dot">.</span>
         <a href="https://github.com/akifkhan11" target="_blank" rel="noopener noreferrer">GitHub</a><span class="footer__dot">.</span>
       </p>
-      <button class="egg" id="egg" type="button" data-cursor="drag" aria-label="Drag the wing left or right. It springs back.">
-        <svg class="egg__svg" viewBox="0 0 120 44" aria-hidden="true">
-          <path class="egg__wing" d="M6 29 C 22 8, 64 4, 114 22 C 76 35, 30 37, 6 29 Z"/>
-          <line class="egg__chord" x1="6" y1="29" x2="114" y2="22"/>
-          <circle class="egg__dot" cx="24" cy="23" r="2.2"/>
-        </svg>
-        <span class="egg__label">Drag the wing</span>
-      </button>
+      <a class="backtop" href="#main">Back to top <span aria-hidden="true">&#8593;</span></a>
     </div>
   </footer>
 
@@ -274,6 +354,8 @@
   <script src="js/stats.js"></script>
   <script src="js/shell.js"></script>
   <script src="js/pages.js"></script>
+  <script src="js/portrait-photo.js"></script>
+  <script src="js/football-gallery.js"></script>
   <script src="js/showcase.js"></script>
 </body>
 </html>

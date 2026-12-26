@@ -140,10 +140,11 @@
     <section class="lab lab--why" aria-labelledby="whyTitle">
       <div class="lab__head" data-reveal>
         <h2 class="label" id="whyTitle">Why aerospace engineering?</h2>
-        <span class="label label--data">Fig. 06 / Placeholder</span>
+        <span class="label label--data">Fig. 06 / My why</span>
       </div>
       <div class="whybox" data-reveal>
         <h3 class="whybox__title">Why aerospace engineering?</h3>
+        <p class="whybox__note">My answer is coming soon.</p>
       </div>
     </section>
 
@@ -151,7 +152,15 @@
     <section class="lab lab--timeline" aria-labelledby="tlTitle">
       <div class="lab__head" data-reveal>
         <h2 class="label" id="tlTitle">Timeline</h2>
-        <span class="label label--data">Fig. 07 / Drag to move</span>
+        <span class="label label--data">Fig. 07 / Timeline</span>
+      </div>
+
+      <div class="tlbar">
+        <span class="timeline__drag"><i aria-hidden="true">&#8596;</i> Drag or swipe the cards</span>
+        <div class="timeline__arrows">
+          <button class="tlbtn" id="tlPrev" type="button" aria-label="Earlier timeline cards">&#8592;</button>
+          <button class="tlbtn" id="tlNext" type="button" aria-label="Later timeline cards">&#8594;</button>
+        </div>
       </div>
 
       <div class="timeline" id="timeline" tabindex="0" role="group"
@@ -195,7 +204,6 @@
           </li>
         </ol>
       </div>
-      <p class="lab__note">Drag the row or use the left and right arrow keys. On a phone, swipe the row.</p>
     </section>
 
     <!-- School and service: the dial and the list stay from the first build -->
@@ -235,7 +243,7 @@
           </ul>
 
           <p class="lab__note">
-            Drag the slider to change the ring. The starting value comes from the STATS object.
+            Drag the slider to change the ring.
           </p>
         </div>
       </div>
@@ -250,14 +258,7 @@
         <a href="https://www.youtube.com/@corelith-cd" target="_blank" rel="noopener noreferrer">YouTube</a><span class="footer__dot">.</span>
         <a href="https://github.com/akifkhan11" target="_blank" rel="noopener noreferrer">GitHub</a><span class="footer__dot">.</span>
       </p>
-      <button class="egg" id="egg" type="button" data-cursor="drag" aria-label="Drag the wing left or right. It springs back.">
-        <svg class="egg__svg" viewBox="0 0 120 44" aria-hidden="true">
-          <path class="egg__wing" d="M6 29 C 22 8, 64 4, 114 22 C 76 35, 30 37, 6 29 Z"/>
-          <line class="egg__chord" x1="6" y1="29" x2="114" y2="22"/>
-          <circle class="egg__dot" cx="24" cy="23" r="2.2"/>
-        </svg>
-        <span class="egg__label">Drag the wing</span>
-      </button>
+      <a class="backtop" href="#main">Back to top <span aria-hidden="true">&#8593;</span></a>
     </div>
   </footer>
 

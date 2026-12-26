@@ -22,9 +22,9 @@
   function pal() {
     return window.AkifTheme ? window.AkifTheme.palette() : {
       mode: 'paper', bg: '#F2EFE6', ink: '#363635', ebony: '#595A4A', green: '#81E979',
-      acid: '#B0FE76', stall: '#B44A12', line: 'rgba(89,90,74,0.45)', lineSoft: 'rgba(89,90,74,0.20)',
-      grid: 'rgba(89,90,74,0.13)', flowFar: 'rgba(110,214,104,0.52)', flowMain: 'rgba(78,190,74,0.88)',
-      wingFill: 'rgba(129,233,121,0.22)', wingStroke: '#363635', chord: 'rgba(54,54,53,0.48)',
+      acid: '#B0FE76', stall: '#B44A12', line: 'rgba(54,54,53,0.62)', lineSoft: 'rgba(54,54,53,0.30)',
+      grid: 'rgba(89,90,74,0.07)', flowFar: 'rgba(78,170,74,0.72)', flowMain: 'rgba(78,190,74,0.95)',
+      wingFill: 'rgba(129,233,121,0.22)', wingStroke: '#363635', chord: 'rgba(54,53,53,0.72)',
       arc: '#B44A12', label: '#595A4A', labelStrong: '#363635', probe: '#363635',
       fillSoft: 'rgba(129,233,121,0.20)', fillStrong: 'rgba(129,233,121,0.55)'
     };
@@ -203,7 +203,7 @@
     grid(c, w, h, p);
     cornerMarks(c, w, h, p);
     var x = w * 0.09, right = w * 0.91;
-    label(c, 'ABOUT ME', x, 41, 12, p.label, 'left', 600);
+    label(c, 'ABOUT ME', x, 41, 13.5, p.labelStrong, 'left', 700);
 
     var nameSize = Math.round(clamp(w * 0.13, 34, 56));
     label(c, 'AKIF KHAN', x, h * 0.37, nameSize, p.labelStrong, 'left', 800, '"Barlow Condensed", "Arial Narrow", sans-serif');
@@ -231,8 +231,8 @@
         c.fillStyle = p.labelStrong;
         c.fillRect(x - 6, y - rowH * 0.62, 3, rowH * 0.86);
       }
-      label(c, rows[i][0], x + 4, y, 11, p.label, 'left', 600);
-      label(c, rows[i][1], x + w * 0.28, y, clamp(w * 0.032, 12, 14), p.labelStrong, 'left', 600);
+      label(c, rows[i][0], x + 4, y, 12, p.labelStrong, 'left', 700);
+      label(c, rows[i][1], x + w * 0.3, y, clamp(w * 0.034, 13, 15), p.labelStrong, 'left', 700);
     }
   }
 
@@ -301,12 +301,12 @@
     c.closePath();
     c.fill();
     c.restore();
-    label(c, 'CORELITH', tx, ty + ts + 22, 13, p.labelStrong, 'left', 700);
-    label(c, 'YOUTUBE', tx, ty + ts + 40, 11, p.label, 'left', 600);
+    label(c, 'CORELITH', tx, ty + ts + 22, 15, p.labelStrong, 'left', 800);
+    label(c, 'YOUTUBE', tx, ty + ts + 42, 12, p.labelStrong, 'left', 600);
 
     // Right: subscribers, videos, and a small bar.
     var rx = w * 0.46, rEnd = w * 0.92;
-    label(c, 'SUBSCRIBERS', rx, 41, 11, p.label, 'left', 600);
+    label(c, 'SUBSCRIBERS', rx, 41, 12.5, p.labelStrong, 'left', 700);
     var numSize = Math.round(clamp(w * 0.17, 42, 72));
     label(c, String(S.subscribers), rx, h * 0.44, numSize, p.labelStrong, 'left', 900, '"Barlow Condensed", "Arial Narrow", sans-serif');
 
@@ -320,22 +320,25 @@
     c.fillStyle = p.acid;
     c.fillRect(rx + (rEnd - rx) * frac - 1, barY - 6, 2, 16);
 
-    label(c, S.videos + ' VIDEOS', rx, h * 0.7, 13, p.labelStrong, 'left', 700);
-    label(c, S.topics + ' TOPICS', rEnd, h * 0.7, 12, p.label, 'right', 600);
+    label(c, S.videos + ' VIDEOS', rx, h * 0.7, 14, p.labelStrong, 'left', 800);
+    label(c, S.topics + ' TOPICS', rEnd, h * 0.7, 12.5, p.labelStrong, 'right', 700);
 
     var topics = ['GAMES', 'CODING', 'CHESS', 'VISUALS', 'LOGOS'];
     var lit = Math.floor(t * 1.4) % topics.length;
-    var step = (rEnd - rx) / topics.length;
+    // Two short rows of labels so long words never touch each other.
+    var step = (rEnd - rx) / 3;
     for (var i = 0; i < topics.length; i++) {
       var on = i === lit;
+      var tx = rx + (i % 3) * step;
+      var ty = h * 0.77 + (i >= 3 ? 22 : 0);
       if (on) {
         c.fillStyle = p.fillSoft;
-        c.fillRect(rx + i * step, h * 0.78, step - 4, 22);
+        c.fillRect(tx, ty, step - 6, 20);
       }
-      label(c, topics[i], rx + i * step + 4, h * 0.78 + 15, 9, on ? p.labelStrong : p.label, 'left', 600);
+      label(c, topics[i], tx + 3, ty + 14, 10, p.labelStrong, 'left', on ? 800 : 600);
     }
-    label(c, 'CHANNEL READOUT', 26, h - 20, 12, p.label, 'left', 600);
-    label(c, 'CORELITH / YOUTUBE', w - 26, h - 20, 11, p.label, 'right', 600);
+    label(c, 'CHANNEL READOUT', 26, h - 20, 12.5, p.labelStrong, 'left', 700);
+    label(c, 'CORELITH / YOUTUBE', w - 26, h - 20, 12, p.labelStrong, 'right', 600);
   }
 
   /* ---------- 04 Hobbies: rotating preview (football, chess, design) ---------- */
@@ -575,14 +578,19 @@
       c.lineWidth = 1.6;
       c.strokeStyle = p.labelStrong;
       c.stroke();
-      label(c, nd.label, nd.x + 16, nd.y + 4, 13, p.labelStrong, 'left', 700);
+      label(c, nd.label, nd.x + 18, nd.y + 5, 15, p.labelStrong, 'left', 800);
     }
 
-    label(c, 'LINKS', 26, 41, 12, p.label, 'left', 600);
-    label(c, 'THREE PUBLIC LINKS', w - 26, h - 24, 11, p.label, 'right', 600);
+    label(c, 'LINKS', 26, 41, 13.5, p.labelStrong, 'left', 700);
+    label(c, 'THREE PUBLIC LINKS', w - 26, h - 24, 12.5, p.labelStrong, 'right', 700);
   }
 
   function drawPreview(key, c, w, h, t, p) {
+    // Solid fill first, so the grid never competes with the drawing.
+    c.save();
+    c.fillStyle = p.bg;
+    c.fillRect(0, 0, w, h);
+    c.restore();
     if (key === 'projects') drawProjects(c, w, h, t, p);
     else if (key === 'about') drawAbout(c, w, h, t, p);
     else if (key === 'youtube') drawYoutube(c, w, h, t, p);
@@ -611,8 +619,13 @@
     if (!key || key === active) return;
     active = key;
     updateMarkup();
-    if (isReduced()) drawOnce();
-    else AkifLoop.wake();
+    drawOnce(); // Draw the new preview at once; the loop animates it after.
+    if (!isReduced()) AkifLoop.wake();
+  }
+
+  // Clear the row highlight when the pointer or focus leaves the list.
+  function clearActiveRow() {
+    doors.forEach(function (d) { d.classList.remove('is-active'); });
   }
 
   /* ---------- Sizing ---------- */
@@ -653,26 +666,30 @@
   /* ---------- Wiring ---------- */
   doors.forEach(function (door) {
     var key = door.getAttribute('data-door');
-    door.addEventListener('mouseenter', function () { setActive(key); });
-    door.addEventListener('focus', function () { setActive(key); });
-    door.addEventListener('touchstart', function () { setActive(key); }, { passive: true });
+    function pick() {
+      if (key !== active) setActive(key);
+      else updateMarkup();
+    }
+    door.addEventListener('mouseenter', pick);
+    door.addEventListener('focus', pick);
+    door.addEventListener('touchstart', pick, { passive: true });
   });
 
-  // While scrolling, the row closest to the middle of the screen becomes active.
   if ('IntersectionObserver' in window) {
-    var rowIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) setActive(en.target.getAttribute('data-door'));
-      });
-    }, { rootMargin: '-30% 0px -30% 0px', threshold: 0 });
-    doors.forEach(function (d) { rowIO.observe(d); });
-
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
       if (visible && !isReduced()) AkifLoop.wake();
     }, { threshold: 0.02 }).observe(section);
   } else {
     visible = true;
+  }
+
+  var list = section.querySelector('.index__list');
+  if (list) {
+    list.addEventListener('mouseleave', clearActiveRow);
+    list.addEventListener('focusout', function (e) {
+      if (!e.relatedTarget || !list.contains(e.relatedTarget)) clearActiveRow();
+    });
   }
 
   document.addEventListener('visibilitychange', function () {
@@ -705,6 +722,6 @@
   /* ---------- Start ---------- */
   updateMarkup();
   sizeCanvases();
-  if (isReduced()) drawOnce();
+  drawOnce(); // Show the first preview at once.
   AkifLoop.wake();
 })();

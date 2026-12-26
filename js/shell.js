@@ -8,7 +8,7 @@
    5. Page transition wipe
    6. Text splitting and scroll reveal
    7. Readout gauges that count up from STATS
-   8. Footer wing drag easter egg
+   8. Footer back to top
    9. Background parallax layers
    ========================================================================== */
 (function () {
@@ -39,9 +39,9 @@
     mode: 'paper',
     bg: '#F2EFE6', bg2: '#EBE7DA', ink: '#363635', ebony: '#595A4A',
     green: '#81E979', acid: '#B0FE76', stall: '#B44A12',
-    line: 'rgba(89,90,74,0.45)', lineSoft: 'rgba(89,90,74,0.20)',
-    grid: 'rgba(89,90,74,0.13)', gridMajor: 'rgba(89,90,74,0.24)',
-    flowFar: 'rgba(110,214,104,0.52)', flowMain: 'rgba(78,190,74,0.88)',
+    line: 'rgba(54,54,53,0.62)', lineSoft: 'rgba(54,54,53,0.30)',
+    grid: 'rgba(89,90,74,0.07)', gridMajor: 'rgba(89,90,74,0.13)',
+    flowFar: 'rgba(78,170,74,0.72)', flowMain: 'rgba(78,190,74,0.95)',
     smokeAlpha: 0.30,
     wingFill: 'rgba(129,233,121,0.22)', wingStroke: '#363635',
     chord: 'rgba(54,54,53,0.48)', arc: '#B44A12',
@@ -54,9 +54,9 @@
     mode: 'test-cell',
     bg: '#20241F', bg2: '#252A24', ink: '#F2EFE6', ebony: '#595A4A',
     green: '#81E979', acid: '#B0FE76', stall: '#FF8A3D',
-    line: 'rgba(89,90,74,0.95)', lineSoft: 'rgba(89,90,74,0.55)',
-    grid: 'rgba(89,90,74,0.34)', gridMajor: 'rgba(89,90,74,0.58)',
-    flowFar: 'rgba(129,233,121,0.26)', flowMain: 'rgba(129,233,121,0.90)',
+    line: 'rgba(242,239,230,0.45)', lineSoft: 'rgba(242,239,230,0.22)',
+    grid: 'rgba(89,90,74,0.20)', gridMajor: 'rgba(89,90,74,0.34)',
+    flowFar: 'rgba(129,233,121,0.45)', flowMain: 'rgba(129,233,121,0.95)',
     smokeAlpha: 0.30,
     wingFill: 'rgba(129,233,121,0.10)', wingStroke: 'rgba(129,233,121,0.95)',
     chord: 'rgba(242,239,230,0.40)', arc: '#81E979',
@@ -350,6 +350,7 @@
         if (v === 'shoot') return 'shoot';
         if (v === 'move') return 'move';
         if (v === 'pick') return 'pick';
+        if (v === 'watch') return 'watch';
       }
       if (t.closest('a, button, [role="switch"], .row, .gauge, .linkrow, .pills li, .loglist li, .biglink, .topic')) return 'open';
       if (t.closest('#hero')) return 'hero';
@@ -376,7 +377,12 @@
 
       var t = e.target;
       var isText = t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]');
-      if (isText) {
+      // Keep the normal pointer on links, buttons and form controls so the
+      // custom ring and label never cover button text.
+      // Video cards ask for the custom WATCH label, so keep the ring on them.
+      var watchEl = t && t.closest && t.closest('[data-cursor="watch"]');
+      var isControl = !watchEl && t && t.closest && t.closest('a, button, label, [role="switch"], [role="button"]');
+      if (isText || isControl) {
         setNative(true);
       } else {
         setNative(false);
@@ -426,7 +432,7 @@
       cursor.style.transform = 'translate3d(' + st.rx.toFixed(1) + 'px,' + st.ry.toFixed(1) + 'px,0)';
 
       // Ring grows over links and index rows, pulls in on click.
-      var target = (st.mode === 'open' || st.mode === 'replay' || st.mode === 'try' || st.mode === 'shoot' || st.mode === 'move' || st.mode === 'pick') ? 2 : st.mode === 'drag' ? 1.7 : st.mode === 'hero' ? 1.25 : 1;
+      var target = (st.mode === 'open' || st.mode === 'replay' || st.mode === 'try' || st.mode === 'shoot' || st.mode === 'move' || st.mode === 'pick' || st.mode === 'watch') ? 2 : st.mode === 'drag' ? 1.7 : st.mode === 'hero' ? 1.25 : 1;
       if (st.down) target *= 0.72;
       st.sv += ((target - st.scale) * 260 - st.sv * 26) * dt;
       st.scale += st.sv * dt;
@@ -461,13 +467,14 @@
       else if (st.mode === 'shoot') text = 'SHOOT';
       else if (st.mode === 'move') text = 'MOVE';
       else if (st.mode === 'pick') text = 'PICK';
+      else if (st.mode === 'watch') text = 'WATCH';
       else if (st.mode === 'hero') text = 'GUST';
       if (text !== lastLabel) {
         lastLabel = text;
         label.textContent = text;
         label.classList.toggle('is-on', text !== '');
       }
-      label.style.transform = 'translate3d(' + (st.x - st.rx + 20).toFixed(1) + 'px,' + (st.y - st.ry + 18).toFixed(1) + 'px,0)';
+      label.style.transform = 'translate3d(' + (st.x - st.rx + 26).toFixed(1) + 'px,' + (st.y - st.ry + 22).toFixed(1) + 'px,0)';
 
       // Keep running while anything is still in motion.
       if (Math.abs(st.x - st.rx) > 0.1 || Math.abs(st.y - st.ry) > 0.1 || Math.abs(st.vx) > 0.6 || Math.abs(st.vy) > 0.6) return true;
@@ -587,6 +594,8 @@
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { el.classList.add('is-loaded'); });
       });
+      // Safety: the title must show fully even if the frame callbacks stall.
+      window.setTimeout(function () { el.classList.add('is-loaded'); }, 450);
     });
   }
 
@@ -603,8 +612,13 @@
         entry.target.classList.add('is-in');
         io.unobserve(entry.target);
       });
-    }, { threshold: 0.1 });
+    }, { threshold: 0.05 });
     els.forEach(function (el) { io.observe(el); });
+    // Safety: show every reveal fully if the observer or a transition stalls.
+    window.setTimeout(function () {
+      els.forEach(function (el) { el.classList.add('is-in'); });
+      try { io.disconnect(); } catch (err) { /* ignore */ }
+    }, 1200);
   }
 
   // Hero name letters lift near the cursor. Positions are read on pointermove only.
@@ -615,7 +629,23 @@
     if (!letters.length) return;
     var vals = letters.map(function () { return 0; });
     var targets = letters.map(function () { return 0; });
+    var shift = letters.map(function () { return 0; });
     var active = false;
+    var waveStart = -1;
+    var lastWave = 0;
+
+    // Rest colour and hover colour: ink to green in light, bone to green in dark.
+    function colours() {
+      return themeName() === 'test-cell'
+        ? { r0: 242, g0: 239, b0: 230, r1: 129, g1: 233, b1: 121 }
+        : { r0: 54, g0: 54, b0: 53, r1: 129, g1: 233, b1: 121 };
+    }
+    function mix(k, c) {
+      var r = Math.round(c.r0 + (c.r1 - c.r0) * k);
+      var g = Math.round(c.g0 + (c.g1 - c.g0) * k);
+      var b = Math.round(c.b0 + (c.b1 - c.b0) * k);
+      return 'rgb(' + r + ',' + g + ',' + b + ')';
+    }
 
     window.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || isReduced()) return;
@@ -626,7 +656,26 @@
         var dy = e.clientY - (r.top + r.height / 2);
         var d = Math.sqrt(dx * dx + dy * dy);
         targets[i] = clamp(1 - d / 190, 0, 1);
+        shift[i] = clamp(dx / 90, -1, 1);
       }
+      active = true;
+      wake();
+    }, { passive: true });
+
+    // When the pointer leaves the window, let every letter settle back.
+    document.addEventListener('mouseleave', function () {
+      for (var i = 0; i < letters.length; i++) targets[i] = 0;
+      active = true;
+      wake();
+    });
+
+    // Tap or click on the name starts a wave that runs letter by letter.
+    document.addEventListener('pointerdown', function (e) {
+      if (isReduced()) return;
+      var r = title.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      waveStart = performance.now();
+      lastWave = waveStart;
       active = true;
       wake();
     }, { passive: true });
@@ -634,12 +683,50 @@
     AkifLoop.add(function (now, dt) {
       if (!active) return false;
       var moving = false;
+      var c = colours();
+      var waveOn = waveStart >= 0 && now - waveStart < 1500;
+      if (waveStart >= 0 && !waveOn) waveStart = -1;
+      var anyHot = false;
       for (var i = 0; i < letters.length; i++) {
-        vals[i] += (targets[i] - vals[i]) * Math.min(1, dt * 10);
+        vals[i] += (targets[i] - vals[i]) * Math.min(1, dt * 11);
         if (Math.abs(targets[i] - vals[i]) > 0.003) moving = true;
-        letters[i].style.transform = 'translate3d(0,' + (-vals[i] * 12).toFixed(2) + 'px,0)';
+        var k = vals[i];
+        if (waveOn) {
+          var u = (now - lastWave - i * 65 - 40) / 210;
+          var wv = Math.exp(-u * u);
+          if (u > -2.4 && u < 2.4) moving = true;
+          if (wv > k) k = wv;
+        }
+        if (k > 0.08) anyHot = true;
+        var kk = clamp(k, 0, 1);
+        var tx = shift[i] * 6 * kk;
+        var ty = -20 * kk;
+        var rot = shift[i] * 3.5 * kk;
+        var sc = 1 + 0.035 * kk;
+        letters[i].style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+        letters[i].style.color = kk > 0.01 ? mix(kk, c) : '';
+        letters[i].style.textShadow = kk > 0.04
+          ? (2 + 3 * kk).toFixed(1) + 'px ' + (2 + 3 * kk).toFixed(1) + 'px 0 ' + (themeName() === 'test-cell' ? 'rgba(0,0,0,' + (0.45 * kk).toFixed(2) + ')' : 'rgba(54,54,53,' + (0.28 * kk).toFixed(2) + ')')
+          : '';
       }
-      if (!moving) { active = false; return false; }
+      title.classList.toggle('is-hot', anyHot);
+      if (!moving && !waveOn) {
+        active = false;
+        // If letters are still held lit by the cursor, keep those styles.
+        var anyLit = false;
+        for (var j = 0; j < letters.length; j++) {
+          if (vals[j] > 0.004 || targets[j] > 0.004) anyLit = true;
+        }
+        if (!anyLit) {
+          title.classList.remove('is-hot');
+          for (var k2 = 0; k2 < letters.length; k2++) {
+            letters[k2].style.transform = '';
+            letters[k2].style.color = '';
+            letters[k2].style.textShadow = '';
+          }
+        }
+        return false;
+      }
       return true;
     });
   }
@@ -730,85 +817,17 @@
   }
 
   /* ======================================================================
-     9. FOOTER WING EASTER EGG — drag to tilt, springs back
+     9. FOOTER BACK TO TOP — smooth scroll, instant for reduced motion
      ====================================================================== */
-  function initEgg() {
-    var egg = document.getElementById('egg');
-    if (!egg) return;
-    var svg = egg.querySelector('.egg__svg');
-    if (!svg) return;
-
-    var angle = 0, vel = 0, dragging = false, startX = 0, startAngle = 0, springing = false;
-
-    function paint() {
-      svg.style.transform = 'rotate(' + angle.toFixed(2) + 'deg) translateY(' + (Math.abs(angle) * 0.08).toFixed(1) + 'px)';
-    }
-
-    function spring(dt) {
-      var step = Math.min(0.033, dt || 0.016);
-      vel += (-angle * 90 - vel * 9) * step;
-      angle += vel * step;
-      paint();
-      if (!dragging && Math.abs(angle) < 0.05 && Math.abs(vel) < 0.05) {
-        angle = 0; vel = 0; paint();
-        return false;
-      }
-      return true;
-    }
-
-    egg.addEventListener('pointerdown', function (e) {
-      if (e.button !== undefined && e.button !== 0) return;
-      dragging = true;
-      startX = e.clientX;
-      startAngle = angle;
-      vel = 0;
-      try { egg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-      e.preventDefault();
-      if (!isReduced() && !springing) { springing = true; wake(); }
+  function initBackTop() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.backtop'));
+    if (!links.length) return;
+    links.forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, left: 0, behavior: isReduced() ? 'auto' : 'smooth' });
+      });
     });
-
-    egg.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      angle = clamp(startAngle + (e.clientX - startX) * 0.6, -55, 55);
-      paint();
-    });
-
-    function stop() {
-      if (!dragging) return;
-      dragging = false;
-      vel = 0;
-      if (isReduced()) {
-        angle = 0; paint();
-        return;
-      }
-      if (!springing) { springing = true; wake(); }
-    }
-    egg.addEventListener('pointerup', stop);
-    egg.addEventListener('pointercancel', stop);
-    egg.addEventListener('lostpointercapture', stop);
-
-    egg.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
-      var dir = e.key === 'ArrowLeft' ? -1 : 1;
-      if (isReduced()) {
-        angle = 0; paint();
-        return;
-      }
-      angle = clamp(angle + dir * 12, -55, 55);
-      vel = dir * 1.6;
-      paint();
-      if (!springing) { springing = true; wake(); }
-    });
-
-    AkifLoop.add(function (now, dt) {
-      if (!springing) return false;
-      var need = spring(dt);
-      if (!need) springing = false;
-      return need;
-    });
-
-    paint();
   }
 
   /* ======================================================================
@@ -887,6 +906,6 @@
   initReveal();
   initHeroLetters();
   initStats();
-  initEgg();
+  initBackTop();
   initParallax();
 })();
