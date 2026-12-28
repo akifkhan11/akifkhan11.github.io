@@ -63,9 +63,10 @@
       var r = s.el.getBoundingClientRect();
       return r.top + window.scrollY;
     });
-    // On small screens the rail sits in a strip under the nav, so jumps land
-    // below that strip.
-    layout.offset = 8;
+    // Jumps land below the fixed nav. On small screens the rail sits in a
+    // strip under the nav, so jumps also clear that strip.
+    var nav = document.getElementById('nav');
+    layout.offset = Math.round((nav ? nav.getBoundingClientRect().height : 64) + 8);
     if (rail) {
       var rr = rail.getBoundingClientRect();
       if (rr.width > window.innerWidth * 0.6) layout.offset = Math.round(rr.bottom + 8);
