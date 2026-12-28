@@ -3,8 +3,7 @@
    --------------------------------------------------------------------------
    One canvas per scene, drawn only while that scene is on screen.
    Each scene has its own shape language:
-     Projects : airflow lines bend near the pointer, airfoil outlines float,
-                click sends a gust ripple
+     Projects : airflow lines bend near the pointer, click sends a gust ripple
      About Me : timeline line, dots and rings draw in; pointer pulls the dots
      YouTube  : play triangles and rounded cards drift; near = green fill,
                 click pops them
@@ -90,7 +89,7 @@
 
   function ease(t) { return 1 - Math.pow(1 - clamp(t, 0, 1), 3); }
 
-  /* ---------- Projects: flow lines, airfoils, gust ripple ---------- */
+  /* ---------- Projects: airflow lines and gust ripple ---------- */
   function drawProjects(it, ctx, w, h, t, appear, px, py, pal) {
     var ink = pal.ink, green = pal.green;
     var lineCount = mobile ? 9 : 15;
@@ -118,26 +117,6 @@
       }
       ctx.strokeStyle = rgba(i % 4 === 0 ? green : ink, (i % 4 === 0 ? 0.30 : 0.16) * (0.4 + appear * 0.6));
       ctx.stroke();
-    }
-    // Floating airfoil outlines.
-    var foils = mobile ? 4 : 7;
-    for (var f = 0; f < foils; f++) {
-      var fx = w * (0.12 + rnd(f + 2) * 0.78) + Math.sin(t * 0.22 + f) * 18;
-      var fy = h * (0.16 + rnd(f + 11) * 0.7) + Math.cos(t * 0.3 + f * 1.7) * 12;
-      var size = (mobile ? 32 : 44) + rnd(f + 5) * (mobile ? 24 : 42);
-      var near = clamp(1 - Math.sqrt((fx - px) * (fx - px) + (fy - py) * (fy - py)) / 220, 0, 1);
-      var rot = (rnd(f + 4) - 0.5) * 0.5 + Math.sin(t * 0.2 + f) * 0.12;
-      ctx.save();
-      ctx.translate(fx, fy);
-      ctx.rotate(rot);
-      ctx.beginPath();
-      ctx.moveTo(-size, 0);
-      ctx.bezierCurveTo(-size * 0.35, -size * 0.48, size * 0.55, -size * 0.34, size, 0);
-      ctx.bezierCurveTo(size * 0.45, size * 0.22, -size * 0.25, size * 0.22, -size, 0);
-      ctx.strokeStyle = near > 0.05 ? rgba(green, 0.45 + near * 0.4) : rgba(ink, 0.22 * (0.5 + appear * 0.5));
-      ctx.lineWidth = 1.2 + near * 1.2;
-      ctx.stroke();
-      ctx.restore();
     }
     if (it.gust) {
       var age2 = (t - it.gust.t) * 0.95;

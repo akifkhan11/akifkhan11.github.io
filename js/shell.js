@@ -325,7 +325,8 @@
     var st = {
       x: -100, y: -100, rx: -100, ry: -100,
       scale: 1, rot: 0, on: false, down: false, mode: '',
-      native: false, wave: -1, lastLabel: '', lastT: 0, slow: 0, natUntil: 0
+      native: false, wave: -1, lastLabel: '', lastT: 0, slow: 0, natUntil: 0,
+      labelX: 18, labelY: 18
     };
 
     function setNative(native) {
@@ -365,6 +366,27 @@
       var isText = !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]'));
       // One cursor only. Native cursor returns for text fields or if frames drop.
       setNative(isText || now < st.natUntil);
+
+      // Big titles: put the label below the title box so it never sits on a letter.
+      st.labelX = 18; st.labelY = 18;
+      var titleEl = t && t.closest ? t.closest('.big-title, .scene__title, .hero__name, .footer__big') : null;
+      if (titleEl) {
+        var tr = titleEl.getBoundingClientRect();
+        var clearBottom = tr.bottom;
+        // On narrow screens the line and button sit right under the title, so drop the label below them.
+        if (window.innerWidth <= 760) {
+          var box = titleEl.closest('.scene__inner, .footer, .hero');
+          if (box) {
+            var below = box.querySelectorAll('.scene__line, .scene__action, .footer__row, .hero__copy');
+            for (var bi = 0; bi < below.length; bi++) {
+              var br = below[bi].getBoundingClientRect();
+              if (br.height > 0 && br.bottom > clearBottom) clearBottom = br.bottom;
+            }
+            clearBottom += 8;
+          }
+        }
+        st.labelY = Math.max(18, Math.round(clearBottom - e.clientY + 10));
+      }
 
       var mode = modeFor(t);
       if (mode !== st.mode) {
@@ -445,7 +467,7 @@
         label.classList.toggle('is-on', text !== '');
       }
       // Label sits clear of the pointer: below and to the right, small.
-      label.style.transform = 'translate3d(' + (offX + 16).toFixed(1) + 'px,' + (offY + 16).toFixed(1) + 'px,0)';
+      label.style.transform = 'translate3d(' + (offX + st.labelX).toFixed(1) + 'px,' + (offY + st.labelY).toFixed(1) + 'px,0)';
 
       // Native cursor fallback when frames drop below about 22 fps.
       if (dt > 0.045) st.slow += 1;
@@ -715,14 +737,14 @@
         }
         if (k > 0.08) anyHot = true;
         var kk = clamp(k, 0, 1);
-        var tx = shift[i] * 6 * kk;
-        var ty = -20 * kk;
+        var tx = (shift[i] * 0.03 * kk).toFixed(4) + 'em';
+        var ty = (-0.085 * kk).toFixed(4) + 'em';
         var rot = shift[i] * 3.5 * kk;
         var sc = 1 + 0.035 * kk;
         // Pointer motion lives in CSS variables so the scroll flight can add
         // its own lift on the same letter without a fight.
-        letters[i].style.setProperty('--pt-x', tx.toFixed(2) + 'px');
-        letters[i].style.setProperty('--pt-y', ty.toFixed(2) + 'px');
+        letters[i].style.setProperty('--pt-x', tx);
+        letters[i].style.setProperty('--pt-y', ty);
         letters[i].style.setProperty('--pt-r', rot.toFixed(2) + 'deg');
         letters[i].style.setProperty('--pt-s', sc.toFixed(3));
         letters[i].style.color = kk > 0.01 ? mix(kk, c) : '';
