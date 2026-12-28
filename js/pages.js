@@ -390,9 +390,9 @@
      ====================================================================== */
   var PROJ_TITLES = ['Airfoil flow', 'Car downforce', 'CAD models'];
   var PROJ_TEXTS = [
-    'I am working on an airfoil flow project. I am learning how air moves around a wing shape. The drawing is a simple model, not real wind tunnel data. More comes later.',
-    'I am studying car downforce. A wing shaped upside down pushes a car toward the road. The test rig below lets you change speed and wing angle. It is a simple model, not real CFD.',
-    'I am pursuing Autodesk and SolidWorks CAD certifications. I am not certified yet. Practice models will go here when they are ready.'
+    'A simple drawing of air moving over a wing. It changes when you try it. The drawing is a simple model, not real wind tunnel data.',
+    'A simple drawing of air pushing a car wing down. The test rig below lets you change speed and wing angle. It is a simple model, not real CFD.',
+    'I am pursuing Autodesk and SolidWorks CAD certifications. I am not certified yet. The drawing shows a practice part.'
   ];
 
   function initProjects() {
@@ -416,6 +416,11 @@
     var detailTitle = document.getElementById('pDetailTitle');
     var detailText = document.getElementById('pDetailText');
     var detailNow = document.getElementById('deckNow');
+    var deckHint = document.getElementById('deckHint');
+    var deckHintBase = deckHint ? deckHint.textContent : '';
+    var detailTriesEl = document.getElementById('pDetailTries');
+    var detailCount = 0;
+    var hintTimer = 0;
     var prevBtn = document.getElementById('deckPrev');
     var nextBtn = document.getElementById('deckNext');
 
@@ -439,10 +444,16 @@
       wake();
     }
 
+    function paintTries(el, count) {
+      if (el) el.textContent = count + (count === 1 ? ' try' : ' tries');
+    }
+
     function openDetail(i) {
       detailIdx = ((i % n) + n) % n;
       detailOpen = true;
       detailDemo = 0;
+      detailCount = 0;
+      paintTries(detailTriesEl, 0);
       if (!detail) return;
       if (detailTitle) detailTitle.textContent = PROJ_TITLES[detailIdx];
       if (detailText) detailText.textContent = PROJ_TEXTS[detailIdx];
@@ -461,12 +472,28 @@
     }
 
     function tryDemo(i) {
-      if (i === -1) detailDemo = 2.4;
-      else demos[i] = 2.4;
-      if (isReduced()) {
-        // In calm mode, show a different fixed view instead of motion.
-        if (i === -1) detailDemo = 1.4; else demos[i] = 1.4;
-        drawAll();
+      if (i === -1) {
+        detailDemo = isReduced() ? 1.4 : 2.4;
+        detailCount += 1;
+        paintTries(detailTriesEl, detailCount);
+      } else {
+        demos[i] = isReduced() ? 1.4 : 2.4;
+        var card = cards[i];
+        var btn = card ? card.querySelector('.pcard__try') : null;
+        var triesEl = card ? card.querySelector('.pcard__tries') : null;
+        var count = (parseInt(btn && btn.getAttribute('data-count'), 10) || 0) + 1;
+        if (btn) {
+          btn.setAttribute('data-count', String(count));
+          btn.textContent = 'Try again';
+        }
+        paintTries(triesEl, count);
+      }
+      if (isReduced()) drawAll(); // calm mode: show the fixed view
+      // Tell the user the preview is running, then bring the hint back.
+      if (deckHint) {
+        deckHint.textContent = 'Preview running';
+        clearTimeout(hintTimer);
+        hintTimer = window.setTimeout(function () { deckHint.textContent = deckHintBase; }, 2200);
       }
       wake();
     }
@@ -847,7 +874,7 @@
     c.restore();
     grid(c, w, h, p);
     cornerMarks(c, w, h, p);
-    var S = (window.STATS && window.STATS.youtube) || { subscribers: 253, videos: 100, topics: 5 };
+    var S = (window.STATS && window.STATS.youtube) || { subscribers: 254, videos: 101, topics: 5 };
 
     if (key === 'madadh') {
       // Phone outline with a chat bubble and sound wave.

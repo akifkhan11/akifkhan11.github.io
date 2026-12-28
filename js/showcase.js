@@ -380,6 +380,7 @@
       G.board = chessEngine.parseFEN(puz.fen);
       G.allLegal = chessEngine.legal(G.board, true);
       G.selected = -1; G.targets = []; G.solved = false; G.anim = null; G.hint = false; G.tip = 0;
+      if (hintBtn) hintBtn.disabled = false;
       if (turnEl) turnEl.textContent = 'Puzzle ' + (G.pi + 1) + ' of ' + PUZZLES.length + '. White to move.';
       setMsg('Pick a white piece.');
       refresh();
@@ -427,7 +428,9 @@
       G.solved = true;
       G.tip = isReduced() ? 1 : 0;
       G.allLegal = [];
-      setMsg('Checkmate. Well done.');
+      if (hintBtn) hintBtn.disabled = true;
+      if (turnEl) turnEl.textContent = 'Puzzle ' + (G.pi + 1) + ' of ' + PUZZLES.length + '. Checkmate.';
+      setMsg('Checkmate. Well done. Pick Next puzzle for the next one.');
       refresh();
     }
     function tryMove(from, to) {

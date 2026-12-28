@@ -9,8 +9,8 @@ const STATS = {
   youtube: {
     name: 'Corelith',
     handle: '@corelith-cd',
-    subscribers: 253,     // subscribers on 25 Dec 2026
-    videos: 100,          // videos posted by Dec 2026
+    subscribers: 254,     // subscribers on 28 Dec 2026
+    videos: 101,          // videos posted by Dec 2026
     topics: 5,            // Games, Coding, Chess, Visuals, Logos
     elo: 350,             // chess ELO reached (kept for later, not shown on the front page)
     eloGoal: 500,         // next goal

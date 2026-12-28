@@ -87,9 +87,9 @@
       <span class="pagehero__kicker">Sheet 02 / Projects</span>
       <h1 class="pagehero__title" data-split="chars">Projects</h1>
       <p class="pagehero__lede">
-        Physics projects you can see and try. I am still working on these. Each one is in progress.
+        Physics projects you can see and try. All three are in progress.
       </p>
-      <p class="pagehero__status"><i aria-hidden="true"></i> In progress / More comes later</p>
+      <p class="pagehero__status"><i aria-hidden="true"></i> In progress / Three projects</p>
     </section>
 
     <!-- Project deck: drag, swipe, arrow keys, or scroll to move. Open a card for the detail view. -->
@@ -108,10 +108,11 @@
               <div class="pcard__head"><span class="pcard__num">01</span><span class="pcard__state"><i aria-hidden="true"></i>In progress</span></div>
               <canvas class="pcard__canvas" data-pcard="0" aria-label="Live drawing of air flowing over a wing shape"></canvas>
               <h3 class="pcard__title">Airfoil flow</h3>
-              <p class="pcard__text">I am working on an airfoil flow project. I am learning how air moves around a wing shape.</p>
+              <p class="pcard__text">A simple drawing of air moving over a wing. It changes when you try it.</p>
               <div class="pcard__actions">
-                <button class="pcard__try" type="button" data-try="0" data-cursor="try">Try preview</button>
-                <button class="pcard__open" type="button" data-open="0" data-cursor="open">Open details <span aria-hidden="true">&#8594;</span></button>
+                <button class="pcard__try" type="button" data-try="0" data-cursor="try">Try it</button>
+                <span class="pcard__tries" data-tries="0" aria-live="polite">0 tries</span>
+                <button class="pcard__open" type="button" data-open="0" data-cursor="open">Details <span aria-hidden="true">&#8594;</span></button>
               </div>
             </article>
 
@@ -119,10 +120,11 @@
               <div class="pcard__head"><span class="pcard__num">02</span><span class="pcard__state"><i aria-hidden="true"></i>In progress</span></div>
               <canvas class="pcard__canvas" data-pcard="1" aria-label="Live drawing of an inverted wing with downforce arrows"></canvas>
               <h3 class="pcard__title">Car downforce</h3>
-              <p class="pcard__text">I am studying how air pushes a car down. A wing can make downforce.</p>
+              <p class="pcard__text">A simple drawing of air pushing a car wing down. Change the sliders below to try it.</p>
               <div class="pcard__actions">
-                <button class="pcard__try" type="button" data-try="1" data-cursor="try">Try preview</button>
-                <button class="pcard__open" type="button" data-open="1" data-cursor="open">Open details <span aria-hidden="true">&#8594;</span></button>
+                <button class="pcard__try" type="button" data-try="1" data-cursor="try">Try it</button>
+                <span class="pcard__tries" data-tries="1" aria-live="polite">0 tries</span>
+                <button class="pcard__open" type="button" data-open="1" data-cursor="open">Details <span aria-hidden="true">&#8594;</span></button>
               </div>
             </article>
 
@@ -130,10 +132,11 @@
               <div class="pcard__head"><span class="pcard__num">03</span><span class="pcard__state"><i aria-hidden="true"></i>In progress</span></div>
               <canvas class="pcard__canvas" data-pcard="2" aria-label="Live drawing of a CAD part with dimension lines"></canvas>
               <h3 class="pcard__title">CAD models</h3>
-              <p class="pcard__text">I am pursuing Autodesk and SolidWorks CAD certifications. Practice models will come later.</p>
+              <p class="pcard__text">I am pursuing Autodesk and SolidWorks CAD certifications. The drawing shows a practice part.</p>
               <div class="pcard__actions">
-                <button class="pcard__try" type="button" data-try="2" data-cursor="try">Try preview</button>
-                <button class="pcard__open" type="button" data-open="2" data-cursor="open">Open details <span aria-hidden="true">&#8594;</span></button>
+                <button class="pcard__try" type="button" data-try="2" data-cursor="try">Try it</button>
+                <span class="pcard__tries" data-tries="2" aria-live="polite">0 tries</span>
+                <button class="pcard__open" type="button" data-open="2" data-cursor="open">Details <span aria-hidden="true">&#8594;</span></button>
               </div>
             </article>
           </div>
@@ -141,8 +144,8 @@
 
         <div class="deck__bar">
           <button class="deck__arrow" id="deckPrev" type="button" aria-label="Previous project" data-cursor="open">&#8592;</button>
-          <span class="deck__count"><b id="deckNow">01</b> / 03</span>
-          <span class="deck__hint">Drag, swipe, arrows, or scroll</span>
+          <span class="deck__count" aria-live="polite"><b id="deckNow">01</b> / 03</span>
+          <span class="deck__hint" id="deckHint">Drag, swipe, arrows, or scroll</span>
           <button class="deck__arrow" id="deckNext" type="button" aria-label="Next project" data-cursor="open">&#8594;</button>
         </div>
       </div>
@@ -157,6 +160,7 @@
               <p class="pdetail__text" id="pDetailText"></p>
               <div class="pdetail__actions">
                 <button class="btn" id="pDetailTry" type="button" data-cursor="try">Try the model <span aria-hidden="true">&#8594;</span></button>
+                <span class="pcard__tries pdetail__tries" id="pDetailTries" aria-live="polite">0 tries</span>
                 <button class="btn btn--ghost" id="pDetailClose" type="button" data-cursor="open">Close</button>
               </div>
             </div>

@@ -80,8 +80,10 @@
       }
       setPlayVisible(false);
     }
-    if (prevBtn) prevBtn.setAttribute('aria-label', 'Previous photo');
-    if (nextBtn) nextBtn.setAttribute('aria-label', 'Next photo');
+    var itemName = item.type === 'video' ? 'video' : 'photo';
+    if (prevBtn) prevBtn.setAttribute('aria-label', 'Previous item');
+    if (nextBtn) nextBtn.setAttribute('aria-label', 'Next item');
+    if (capEl) capEl.setAttribute('data-type', itemName);
   }
 
   function focusables() {

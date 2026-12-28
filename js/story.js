@@ -2,11 +2,12 @@
    STORY — the front page scroll flight
    --------------------------------------------------------------------------
    One passive scroll listener and the shared AkifLoop (delta time) drive:
-     1. Hero flight: paper plane banks, dives, and leaves a dashed trail
-     2. Hero name: AKIF KHAN letters split, lift, and fade in a stagger
-     3. Readouts, index rows, previews, and footer reveals
-     4. Progress rail (current section name and number, click to jump)
-     5. Scroll prompt that tells you what comes next
+     1. Hero: paper plane banks, dives, and leaves a dashed trail
+     2. Hero name: AKIF KHAN letters lift and fade in a stagger
+     3. Five full screen scenes: big title letters rise fast, the section
+        scales down as it leaves, the button arrives last
+     4. Progress rail (labelled sections, click to jump)
+     5. Scroll prompt that tells you what comes next and hides in the footer
    Native scroll only. Only transform and opacity change.
    Reduced motion: no flight, no zoom, calm fades only.
    ========================================================================== */
@@ -35,43 +36,60 @@
   var cueArrow = document.getElementById('scrollCueArrow');
   var heroLetters = Array.prototype.slice.call(document.querySelectorAll('.hero__name .px'));
 
+  /* ---------- Fill the small readout strip from STATS ---------- */
+  function fillStats() {
+    var S = window.STATS || {};
+    var yt = S.youtube || {};
+    var map = { subscribers: yt.subscribers, videos: yt.videos, topics: yt.topics };
+    Array.prototype.slice.call(document.querySelectorAll('[data-stat-text]')).forEach(function (el) {
+      var key = el.getAttribute('data-stat-text');
+      if (map[key] != null) el.textContent = String(map[key]);
+    });
+  }
+
   /* ---------- Sections in story order ---------- */
   function el(id) { return document.getElementById(id); }
   var sections = [
     { key: 'hero', el: hero, num: '01', name: 'Home', prompt: 'Scroll down to see more' },
-    { key: 'readouts', el: el('readouts'), num: '02', name: 'Readouts', prompt: 'Scroll for Projects' },
-    { key: 'projects', el: el('sec-projects'), num: '03', name: 'Projects', prompt: 'Scroll for About Me', chapter: 'projects' },
-    { key: 'about', el: el('sec-about'), num: '04', name: 'About Me', prompt: 'Scroll for YouTube', chapter: 'about' },
-    { key: 'youtube', el: el('sec-youtube'), num: '05', name: 'YouTube', prompt: 'Scroll for Hobbies', chapter: 'youtube' },
-    { key: 'hobbies', el: el('sec-hobbies'), num: '06', name: 'Hobbies', prompt: 'Scroll for Links', chapter: 'hobbies' },
-    { key: 'links', el: el('sec-links'), num: '07', name: 'Links', prompt: 'Scroll for the footer', chapter: 'links' },
-    { key: 'footer', el: document.getElementById('footer'), num: '08', name: 'Footer', prompt: 'Back to top' }
+    { key: 'projects', el: el('sec-projects'), num: '02', name: 'Projects', prompt: 'Scroll for About Me' },
+    { key: 'about', el: el('sec-about'), num: '03', name: 'About Me', prompt: 'Scroll for YouTube' },
+    { key: 'youtube', el: el('sec-youtube'), num: '04', name: 'YouTube', prompt: 'Scroll for Hobbies' },
+    { key: 'hobbies', el: el('sec-hobbies'), num: '05', name: 'Hobbies', prompt: 'Scroll for Links' },
+    { key: 'links', el: el('sec-links'), num: '06', name: 'Links', prompt: 'Scroll for the footer' },
+    { key: 'footer', el: el('footer'), num: '07', name: 'Footer', prompt: 'Back to top' }
   ];
 
+  // Each full screen scene: its wrapper, title letters, and progress values.
+  var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene')).map(function (scene) {
+    return {
+      el: scene,
+      inner: scene.querySelector('.scene__inner'),
+      title: scene.querySelector('.scene__title'),
+      letters: Array.prototype.slice.call(scene.querySelectorAll('.scene__title .px')),
+      top: 0
+    };
+  });
+
   /* ---------- Cached layout (kept out of the scroll handler) ---------- */
-  var layout = { w: 1, h: 1, heroH: 1, tops: [], dpr: 1, offset: 8 };
+  var layout = { w: 1, h: 1, heroH: 1, tops: [], sceneTops: [], max: 0, dpr: 1 };
   var trailCtx = trailCanvas ? trailCanvas.getContext('2d') : null;
 
   function measure() {
-    // The flight layer is fixed to the screen, so the path uses the viewport box.
     layout.w = Math.max(1, window.innerWidth);
     layout.h = Math.max(1, window.innerHeight);
     layout.heroH = Math.max(1, hero ? hero.offsetHeight : 1);
     layout.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    layout.max = Math.max(0, docEl.scrollHeight - window.innerHeight);
     layout.tops = sections.map(function (s) {
       if (!s.el) return 0;
-      var r = s.el.getBoundingClientRect();
-      return r.top + window.scrollY;
+      return s.el.getBoundingClientRect().top + window.scrollY;
     });
-    // Jumps land below the fixed nav. On small screens the rail sits in a
-    // strip under the nav, so jumps also clear that strip.
-    var nav = document.getElementById('nav');
-    layout.offset = Math.round((nav ? nav.getBoundingClientRect().height : 64) + 8);
-    if (rail) {
-      var rr = rail.getBoundingClientRect();
-      if (rr.width > window.innerWidth * 0.6) layout.offset = Math.round(rr.bottom + 8);
-    }
-    // Size the trail canvas to the hero box. Pixel ratio is capped at 1.5.
+    scenes.forEach(function (sc, i) {
+      sc.top = layout.tops[i + 1] || 0;
+    });
+    // Flight runs across hero and scene starts, up to the Links scene.
+    layout.sceneTops = [0].concat(scenes.map(function (sc) { return sc.top; }));
+    // Size the trail canvas to the viewport. Pixel ratio is capped at 1.5.
     if (trailCanvas && trailCtx) {
       var tw = Math.round(layout.w * layout.dpr);
       var th = Math.round(layout.h * layout.dpr);
@@ -86,16 +104,25 @@
   var resizeTimer = 0;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(function () { measure(); paintActive(window.scrollY); wake(); }, 140);
+    resizeTimer = window.setTimeout(function () { measure(); paintAll(window.scrollY, performance.now()); wake(); }, 140);
   });
-  window.addEventListener('load', function () { measure(); paintActive(window.scrollY); });
+  window.addEventListener('load', function () { measure(); paintAll(window.scrollY, performance.now()); });
+  // Fonts and the 3D hero can change the hero height after first paint.
+  function remeasure() { measure(); paintAll(window.scrollY, performance.now()); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+  if ('ResizeObserver' in window && hero) {
+    new ResizeObserver(remeasure).observe(hero);
+  }
 
   /* ---------- Progress rail + scroll prompt ---------- */
   var activeKey = '';
+  var shownPrompt = '';
+  var shownCompact = null;
+  var shownHidden = null;
+
   function findActive(y) {
-    var max = Math.max(0, docEl.scrollHeight - window.innerHeight);
-    if (y >= max - 4) return 'footer';
-    var focal = y + window.innerHeight * 0.45;
+    if (y >= layout.max - 4) return 'footer';
+    var focal = y + layout.h * 0.45;
     var key = sections[0].key;
     for (var i = 0; i < sections.length; i++) {
       if (layout.tops[i] <= focal + 1) key = sections[i].key;
@@ -105,44 +132,57 @@
 
   function paintActive(y) {
     var key = findActive(y);
-    if (key === activeKey) return;
-    activeKey = key;
     var sec = sections[0];
     for (var i = 0; i < sections.length; i++) if (sections[i].key === key) sec = sections[i];
 
-    if (railNum) railNum.textContent = sec.num;
-    if (railName) railName.textContent = sec.name;
-    railButtons.forEach(function (b) {
-      var on = b.getAttribute('data-rail') === key;
-      b.classList.toggle('is-active', on);
-      if (on) b.setAttribute('aria-current', 'true');
-      else b.removeAttribute('aria-current');
-    });
-    if (cueText) cueText.textContent = sec.prompt;
-    if (cueArrow) cueArrow.textContent = key === 'footer' ? '\u2191' : '\u2193';
-    if (cue) {
-      cue.classList.toggle('is-compact', key !== 'hero');
-      cue.classList.toggle('is-top', key === 'footer');
-      cue.classList.toggle('is-hidden', key === 'footer');
-      cue.setAttribute('aria-hidden', key === 'footer' ? 'true' : 'false');
-      cue.tabIndex = key === 'footer' ? -1 : 0;
-      cue.setAttribute('aria-label', sec.prompt + (key === 'footer' ? '' : '. Click to go to the next part.'));
+    if (key !== activeKey) {
+      activeKey = key;
+      if (railNum) railNum.textContent = sec.num;
+      if (railName) railName.textContent = sec.name;
+      railButtons.forEach(function (b) {
+        var on = b.getAttribute('data-rail') === key;
+        b.classList.toggle('is-active', on);
+        if (on) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
     }
-    // Tell the index previews which chapter sits at the scroll centre.
-    if (window.AkifDoors) {
-      if (sec.chapter) window.AkifDoors.setCenter(sec.chapter);
-      else if (key === 'hero' || key === 'readouts') window.AkifDoors.setCenter('projects');
-      else if (key === 'footer') window.AkifDoors.setCenter('links');
+
+    // In the hero the prompt stays big, then turns compact with the next step.
+    var pastHero = key !== 'hero' || y > layout.heroH * 0.28;
+    var prompt = sec.prompt;
+    if (key === 'hero' && y > layout.heroH * 0.25) prompt = 'Scroll for Projects';
+    var hidden = key === 'footer';
+    var compact = pastHero && !hidden;
+
+    if (cue) {
+      if (prompt !== shownPrompt) {
+        shownPrompt = prompt;
+        if (cueText) cueText.textContent = prompt;
+        cue.setAttribute('aria-label', prompt + (hidden ? '' : '. Click to go to the next part.'));
+        if (cueArrow) cueArrow.textContent = hidden ? '\u2191' : '\u2193';
+      }
+      if (compact !== shownCompact) {
+        shownCompact = compact;
+        cue.classList.toggle('is-compact', compact);
+      }
+      if (hidden !== shownHidden) {
+        shownHidden = hidden;
+        cue.classList.toggle('is-hidden', hidden);
+        cue.classList.toggle('is-top', hidden);
+        cue.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+        cue.tabIndex = hidden ? -1 : 0;
+      }
     }
   }
 
   function scrollToKey(key) {
-    var target = null;
-    for (var i = 0; i < sections.length; i++) if (sections[i].key === key) target = sections[i];
-    if (!target || !target.el) return;
-    var top = target.key === 'hero' ? 0 : (layout.tops[sections.indexOf(target)] || 0);
-    // Leave room for the fixed nav, and for the rail strip on small screens.
-    if (target.key !== 'hero' && target.key !== 'footer') top -= layout.offset;
+    var idx = -1;
+    for (var i = 0; i < sections.length; i++) if (sections[i].key === key) idx = i;
+    if (idx < 0 || !sections[idx].el) return;
+    var top;
+    if (key === 'hero') top = 0;
+    else if (key === 'footer') top = layout.max;
+    else top = layout.tops[idx] || 0;
     window.scrollTo({ top: Math.max(0, top), left: 0, behavior: isReduced() ? 'auto' : 'smooth' });
   }
 
@@ -150,7 +190,7 @@
     cue.addEventListener('click', function () {
       var i = 0;
       for (var n = 0; n < sections.length; n++) if (sections[n].key === activeKey) i = n;
-      if (activeKey === 'footer') { window.scrollTo({ top: 0, left: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
+      if (activeKey === 'footer') { scrollToKey('hero'); return; }
       scrollToKey(sections[Math.min(sections.length - 1, i + 1)].key);
     });
   }
@@ -158,7 +198,7 @@
     b.addEventListener('click', function () { scrollToKey(b.getAttribute('data-rail')); });
   });
 
-  /* ---------- Hero flight: plane path + dashed trail ---------- */
+  /* ---------- Scroll flight: plane path + dashed trail ---------- */
   function bez(p0, p1, p2, p3, t) {
     var v = 1 - t;
     return v * v * v * p0 + 3 * v * v * t * p1 + 3 * v * t * t * p2 + t * t * t * p3;
@@ -167,11 +207,11 @@
     var v = 1 - t;
     return 3 * v * v * (p1 - p0) + 6 * v * t * (p2 - p1) + 3 * t * t * (p3 - p2);
   }
-  // Control points as fractions of the screen. Right to left, then a dive out.
-  var PATH = {
-    x: [0.84, 0.66, 0.34, -0.16],
-    y: [0.36, 0.04, 0.34, 1.02]
-  };
+  // Two paths as screen fractions: one flies right to left, the next left to right.
+  var PATHS = [
+    { x: [0.88, 0.66, 0.36, -0.14], y: [0.26, 0.06, 0.34, 0.94] },
+    { x: [0.12, 0.34, 0.64, 1.14], y: [0.30, 0.08, 0.38, 0.94] }
+  ];
   var flightShown = false;
 
   function trailPalette() {
@@ -190,32 +230,41 @@
 
   function paintFlight(y, now) {
     if (!hero || !flight || !flyer) return false;
-    var p = clamp(y / (layout.heroH * 0.94), 0, 1);
-    if (p <= 0.015 || p >= 0.99) {
+    var bounds = layout.sceneTops;
+    var last = bounds.length - 1;
+    if (y <= 0 || y >= bounds[last]) {
+      if (flightShown) clearFlight();
+      return false;
+    }
+    // Find which scene step the scroll is in.
+    var seg = 0;
+    for (var i = 0; i < last; i++) {
+      if (y >= bounds[i] && y <= bounds[i + 1]) { seg = i; break; }
+    }
+    var span = Math.max(1, bounds[seg + 1] - bounds[seg]);
+    var t = clamp((y - bounds[seg]) / span, 0, 1);
+    var raw = clamp((t - 0.04) / 0.90, 0, 1);
+    if (raw <= 0.001 || raw >= 0.999) {
       if (flightShown) clearFlight();
       return false;
     }
     flightShown = true;
     var w = layout.w, h = layout.h;
-
-    // Progress along the curve: the plane starts as the hero leaves and exits
-    // cleanly just before the readouts settle.
-    var raw = clamp((p - 0.06) / 0.88, 0, 1);
-    var t = raw;
-    var x = bez(PATH.x[0], PATH.x[1], PATH.x[2], PATH.x[3], t) * w;
-    var yy = bez(PATH.y[0], PATH.y[1], PATH.y[2], PATH.y[3], t) * h;
-    var dx = bezD(PATH.x[0], PATH.x[1], PATH.x[2], PATH.x[3], t);
-    var dy = bezD(PATH.y[0], PATH.y[1], PATH.y[2], PATH.y[3], t) * (h / w);
+    var P = PATHS[seg % 2];
+    var x = bez(P.x[0], P.x[1], P.x[2], P.x[3], raw) * w;
+    var yy = bez(P.y[0], P.y[1], P.y[2], P.y[3], raw) * h;
+    var dx = bezD(P.x[0], P.x[1], P.x[2], P.x[3], raw);
+    var dy = bezD(P.y[0], P.y[1], P.y[2], P.y[3], raw) * (h / w);
     var ang = Math.atan2(dy, dx) * 180 / Math.PI;
     // The plane banks as it turns, then levels out for the dive.
-    var bank = 0.78 + 0.22 * Math.sin(t * Math.PI);
+    var bank = 0.78 + 0.22 * Math.sin(raw * Math.PI);
     var scale = clamp(Math.min(w, h) / 820, 0.62, 1.1);
     var fade = clamp(raw / 0.06, 0, 1) * clamp((1 - raw) / 0.10, 0, 1);
     var size = 88 * scale;
     flyer.style.opacity = fade.toFixed(3);
     flyer.style.transform = 'translate3d(' + (x - size / 2).toFixed(1) + 'px,' + (yy - size / 2).toFixed(1) + 'px,0) rotate(' + ang.toFixed(2) + 'deg) scale(1,' + bank.toFixed(3) + ')';
 
-    // Dashed trail behind the plane, drawn on a small canvas.
+    // Dashed trail behind the plane, drawn on the viewport canvas.
     if (trailCtx) {
       var c = trailCtx;
       var pal = trailPalette();
@@ -229,12 +278,12 @@
       c.globalAlpha = 0.75 * fade;
       c.beginPath();
       var steps = 34;
-      var upto = Math.max(2, Math.ceil(steps * t));
-      for (var i = 0; i <= upto; i++) {
-        var u = (i / steps) * (t <= 0 ? 1 : t);
-        var px = bez(PATH.x[0], PATH.x[1], PATH.x[2], PATH.x[3], u) * w;
-        var py = bez(PATH.y[0], PATH.y[1], PATH.y[2], PATH.y[3], u) * h;
-        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      var upto = Math.max(2, Math.ceil(steps * raw));
+      for (var k = 0; k <= upto; k++) {
+        var u = (k / steps) * raw;
+        var px = bez(P.x[0], P.x[1], P.x[2], P.x[3], u) * w;
+        var py = bez(P.y[0], P.y[1], P.y[2], P.y[3], u) * h;
+        if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
       }
       c.stroke();
       // A soft green echo line under the dashed ink line.
@@ -252,7 +301,7 @@
   /* ---------- Hero name: split, lift, and fade in a stagger ---------- */
   function paintLetters(y) {
     if (!heroLetters.length) return;
-    var p = clamp(y / (layout.heroH * 0.80), 0, 1);
+    var p = clamp(y / (layout.heroH * 0.76), 0, 1);
     for (var i = 0; i < heroLetters.length; i++) {
       var el = heroLetters[i];
       if (p <= 0.001) {
@@ -277,32 +326,71 @@
     }
   }
 
+  /* ---------- Scenes: letter stagger, scale down as they leave ---------- */
+  function clearSceneVars(sc) {
+    if (sc.inner) {
+      sc.inner.style.removeProperty('--in');
+      sc.inner.style.removeProperty('--cta');
+      sc.inner.style.removeProperty('--out');
+    }
+    sc.letters.forEach(function (px) {
+      px.style.removeProperty('--sx');
+      px.style.removeProperty('--sy');
+      px.style.removeProperty('--sr');
+      px.style.removeProperty('--so');
+    });
+  }
+
+  function paintScenes(y) {
+    var vh = layout.h;
+    for (var s = 0; s < scenes.length; s++) {
+      var sc = scenes[s];
+      if (!sc.inner) continue;
+      var top = sc.top - y;
+      // Enter: letters rise as the section comes up the screen.
+      var inP = clamp((vh - top) / (vh * 0.72), 0, 1);
+      // Exit: section scales down and fades as it leaves the top.
+      var outP = clamp(-top / (vh * 0.85), 0, 1);
+      sc.inner.style.setProperty('--in', easeOut(inP).toFixed(3));
+      sc.inner.style.setProperty('--cta', easeOut(clamp((inP - 0.42) / 0.58, 0, 1)).toFixed(3));
+      sc.inner.style.setProperty('--out', easeOut(outP).toFixed(3));
+      for (var i = 0; i < sc.letters.length; i++) {
+        var px = sc.letters[i];
+        var lp = clamp((inP - i * 0.028) / 0.64, 0, 1);
+        var e = easeOut(lp);
+        var side = i % 2 ? 1 : -1;
+        px.style.setProperty('--sx', (side * (1 - e) * 0.05).toFixed(3) + 'em');
+        px.style.setProperty('--sy', ((1 - e) * 1.06).toFixed(3) + 'em');
+        px.style.setProperty('--sr', (side * (1 - e) * 4).toFixed(2) + 'deg');
+        px.style.setProperty('--so', clamp(e * 1.6, 0, 1).toFixed(3));
+      }
+    }
+  }
+
   /* ---------- One shared loop draw ---------- */
-  function syncCue(y) {
-    // The prompt shrinks as soon as the hero starts to leave, so it never
-    // covers the readout cards as they come up.
-    if (cue && activeKey === 'hero') cue.classList.toggle('is-compact', y > layout.heroH * 0.28);
+  function paintAll(y, now) {
+    paintActive(y);
+    if (isReduced()) return false;
+    paintLetters(y);
+    paintScenes(y);
+    return paintFlight(y, now);
   }
 
   function frame(now) {
     if (isReduced()) return false;
-    var y = window.scrollY;
-    paintActive(y);
-    syncCue(y);
-    paintLetters(y);
-    return paintFlight(y, now);
+    return paintAll(window.scrollY, now);
   }
 
   // One passive scroll listener for the whole story.
   window.addEventListener('scroll', function () {
-    if (isReduced()) { paintActive(window.scrollY); syncCue(window.scrollY); return; }
+    if (isReduced()) { paintActive(window.scrollY); return; }
     if (window.AkifLoop) window.AkifLoop.wake();
-    else { paintActive(window.scrollY); paintLetters(window.scrollY); paintFlight(window.scrollY, performance.now()); }
+    else paintAll(window.scrollY, performance.now());
   }, { passive: true });
 
-  /* ---------- Reveals: calm entry for readouts, chapters, footer ---------- */
+  /* ---------- Reveal for the footer ---------- */
   function initStoryReveal() {
-    var els = Array.prototype.slice.call(document.querySelectorAll('[data-story]'));
+    var els = Array.prototype.slice.call(document.querySelectorAll('#footer[data-story]'));
     if (!els.length) return;
     if (isReduced() || !('IntersectionObserver' in window)) {
       els.forEach(function (e) { e.classList.add('is-in'); });
@@ -318,22 +406,13 @@
     els.forEach(function (e) { io.observe(e); });
   }
 
-  // Broken YouTube thumbnails in the home preview simply hide, so a tile
-  // still shows its play mark and label.
-  Array.prototype.slice.call(document.querySelectorAll('.ytmini img')).forEach(function (img) {
-    img.addEventListener('error', function () { img.classList.add('is-broken'); });
-  });
-
   /* ---------- Start ---------- */
+  fillStats();
   if (trailCtx) trailCtx.clearRect(0, 0, 10, 10);
   measure();
-  paintActive(window.scrollY);
-  if (!isReduced()) {
-    paintLetters(window.scrollY);
-    paintFlight(window.scrollY, performance.now());
-  }
+  paintAll(window.scrollY, performance.now());
   initStoryReveal();
-  if (window.AkifLoop) window.AkifLoop.add(frame);
+  if (window.AkifLoop) { window.AkifLoop.add(frame); wake(); }
 
   function onMotionChange() {
     if (isReduced()) {
@@ -344,8 +423,11 @@
         el.style.setProperty('--fly-r', '0deg');
         el.style.setProperty('--fly-o', '1');
       });
+      scenes.forEach(clearSceneVars);
       paintActive(window.scrollY);
     } else {
+      measure();
+      paintAll(window.scrollY, performance.now());
       wake();
     }
   }

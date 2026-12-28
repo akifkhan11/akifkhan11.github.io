@@ -88,7 +88,7 @@
 
   <main id="main">
 
-    <!-- ================= HERO: 3D PAPER PLANE ================= -->
+    <!-- ================= HERO: 3D PAPER PLANE, FULL SCREEN ================= -->
     <section class="hero" id="hero" aria-label="Paper plane in 3D">
       <div class="hero__grid">
         <div class="hero__left">
@@ -118,18 +118,31 @@
         </div>
       </div>
 
-      <div class="hero__strip" role="group" aria-label="Plane readouts">
-        <div class="strip__cell">
+      <!-- Small readout strip: plane values and channel numbers from STATS -->
+      <div class="hero__strip" role="group" aria-label="Readouts">
+        <div class="strip__cell strip__cell--plane" tabindex="0">
           <span class="strip__k">Angle</span>
           <span class="strip__v"><b id="aoaVal">+18.0</b><i>deg</i></span>
         </div>
-        <div class="strip__cell">
+        <div class="strip__cell strip__cell--plane" tabindex="0">
           <span class="strip__k">Airspeed</span>
           <span class="strip__v"><b id="aspVal">042</b><i>kt</i></span>
         </div>
-        <div class="strip__cell">
+        <div class="strip__cell strip__cell--plane" tabindex="0">
           <span class="strip__k">Status</span>
           <span class="strip__v strip__status"><b id="statusVal">GLIDE</b></span>
+        </div>
+        <div class="strip__cell strip__cell--stat" tabindex="0" title="YouTube subscribers">
+          <span class="strip__k">Subscribers</span>
+          <span class="strip__v"><b data-stat-text="subscribers">254</b><i>YouTube</i></span>
+        </div>
+        <div class="strip__cell strip__cell--stat" tabindex="0" title="Videos posted">
+          <span class="strip__k">Videos</span>
+          <span class="strip__v"><b data-stat-text="videos">101</b><i>posted</i></span>
+        </div>
+        <div class="strip__cell strip__cell--stat" tabindex="0" title="Channel topics">
+          <span class="strip__k">Topics</span>
+          <span class="strip__v"><b data-stat-text="topics">5</b><i>channel</i></span>
         </div>
         <div class="strip__actions">
           <button class="strip__btn strip__btn--wind" id="windBtn" type="button" aria-pressed="false" data-cursor="try" title="Turn the wind tunnel air lines on or off">
@@ -140,7 +153,7 @@
         </div>
       </div>
 
-      <!-- Scroll flight layer: the paper plane banks, dives, and leaves a dashed trail -->
+      <!-- Scroll flight layer: fixed to the screen, plane banks and dives with a dashed trail -->
       <div class="hero__flight" id="heroFlight" aria-hidden="true">
         <canvas class="hero__trail" id="trailCanvas"></canvas>
         <svg class="hero__flyer" id="heroFlyer" viewBox="0 0 120 120">
@@ -151,219 +164,74 @@
       </div>
     </section>
 
-    <!-- ================= READOUT GAUGES ================= -->
-    <section class="readouts" id="readouts" aria-labelledby="readouts-title" data-story>
-      <div class="sec-head" data-story>
-        <h2 class="sec-head__title" id="readouts-title"><span class="mask"><span class="mask__in">Readouts</span></span></h2>
-        <span class="sec-head__fig">Fig. 02 / Corelith</span>
+    <!-- ================= SCROLL STORY: FIVE FULL SCREEN SECTIONS ================= -->
+    <section class="scene" id="sec-projects" data-scene="projects" aria-labelledby="sceneTitleProjects">
+      <div class="scene__inner" data-story>
+        <p class="scene__label"><i aria-hidden="true"></i>Akif Khan / Sheet 02</p>
+        <h2 class="scene__title" id="sceneTitleProjects" data-split="chars">Projects</h2>
+        <p class="scene__line">Physics projects you can see and try.</p>
+        <div class="scene__action">
+          <a class="scene__cta" href="projects.html" data-wipe="PROJECTS" data-cursor="open">
+            <span class="scene__cta-k">Click to see more</span>
+            <span class="scene__cta-arrow" aria-hidden="true">&#8594;</span>
+          </a>
+        </div>
       </div>
-      <ul class="gauges">
-        <li class="gauge" style="--gi:0" data-stat="subscribers" data-cursor="replay" tabindex="0" aria-label="YouTube subscribers, 253. Click to count again.">
-          <span class="gauge__label">YouTube subscribers</span>
-          <span class="gauge__value"><span class="gauge__num">253</span><span class="gauge__unit">Corelith</span></span>
-          <span class="gauge__scale" aria-hidden="true"><i class="gauge__fill"></i><b class="gauge__mark"></b></span>
-          <span class="pill gauge__pill">Click to count again</span>
-          <span class="gauge__note"></span>
-        </li>
-        <li class="gauge" style="--gi:1" data-stat="videos" data-cursor="replay" tabindex="0" aria-label="Videos posted, 100. Click to count again.">
-          <span class="gauge__label">Videos posted</span>
-          <span class="gauge__value"><span class="gauge__num">100</span><span class="gauge__unit">Corelith</span></span>
-          <span class="gauge__scale" aria-hidden="true"><i class="gauge__fill"></i><b class="gauge__mark"></b></span>
-          <span class="pill gauge__pill">Click to count again</span>
-          <span class="gauge__note"></span>
-        </li>
-        <li class="gauge" style="--gi:2" data-stat="topics" data-cursor="replay" tabindex="0" aria-label="Channel topics, 5. Click to count again.">
-          <span class="gauge__label">Channel topics</span>
-          <span class="gauge__value"><span class="gauge__num">5</span><span class="gauge__unit">Topics</span></span>
-          <span class="gauge__scale" aria-hidden="true"><i class="gauge__fill"></i><b class="gauge__mark"></b></span>
-          <span class="pill gauge__pill">Click to count again</span>
-          <span class="gauge__note"></span>
-        </li>
-      </ul>
     </section>
 
-    <!-- ================= INDEX: scroll story, one chapter per page ================= -->
-    <section class="index" id="index" aria-labelledby="index-title" data-story>
-      <div class="sec-head" data-story>
-        <h2 class="sec-head__title" id="index-title"><span class="mask"><span class="mask__in">Index</span></span></h2>
-        <span class="sec-head__fig">Fig. 03 / Five pages</span>
+    <section class="scene" id="sec-about" data-scene="about" aria-labelledby="sceneTitleAbout">
+      <div class="scene__inner" data-story>
+        <p class="scene__label"><i aria-hidden="true"></i>Akif Khan / Sheet 03</p>
+        <h2 class="scene__title" id="sceneTitleAbout" data-split="chars">About Me</h2>
+        <p class="scene__line">A little about who I am.</p>
+        <div class="scene__action">
+          <a class="scene__cta" href="about.html" data-wipe="ABOUT ME" data-cursor="open">
+            <span class="scene__cta-k">Click to see more</span>
+            <span class="scene__cta-arrow" aria-hidden="true">&#8594;</span>
+          </a>
+        </div>
       </div>
+    </section>
 
-      <div class="index__layout">
-        <ol class="index__list">
-          <li class="chapter" id="sec-projects" data-chapter="projects" data-story>
-            <a class="row" href="projects.html" data-door="projects"
-               data-cap="Projects. Physics you can see and try." data-tag="Wing flow">
-              <span class="row__num">01</span>
-              <span class="row__body">
-                <span class="row__title">Projects.</span>
-                <span class="row__desc">Physics you can see and try.</span>
-                <span class="row__more">Click to see more</span>
-              </span>
-              <span class="row__arrow" aria-hidden="true">&#8594;</span>
-            </a>
-            <div class="chapter__body">
-              <p class="chapter__text">Airfoil CFD, car downforce, and the front end for Madadh.</p>
-              <div class="story-projects" aria-hidden="true">
-                <div class="pcard" style="--pi:0">
-                  <span class="pcard__num">01</span>
-                  <span class="pcard__k">Airfoil CFD</span>
-                  <span class="pcard__line"></span>
-                  <span class="pcard__d">Flow over a wing</span>
-                </div>
-                <div class="pcard" style="--pi:1">
-                  <span class="pcard__num">02</span>
-                  <span class="pcard__k">Car downforce</span>
-                  <span class="pcard__line"></span>
-                  <span class="pcard__d">Study of car downforce</span>
-                </div>
-                <div class="pcard" style="--pi:2">
-                  <span class="pcard__num">03</span>
-                  <span class="pcard__k">Madadh</span>
-                  <span class="pcard__line"></span>
-                  <span class="pcard__d">Front end and design</span>
-                </div>
-              </div>
-              <a class="chapter__go" href="projects.html">Open Projects <span aria-hidden="true">&#8594;</span></a>
-            </div>
-          </li>
+    <section class="scene" id="sec-youtube" data-scene="youtube" aria-labelledby="sceneTitleYoutube">
+      <div class="scene__inner" data-story>
+        <p class="scene__label"><i aria-hidden="true"></i>Akif Khan / Sheet 04</p>
+        <h2 class="scene__title" id="sceneTitleYoutube" data-split="chars">YouTube</h2>
+        <p class="scene__line">Games, coding, chess, visuals, and logos as Corelith.</p>
+        <div class="scene__action">
+          <a class="scene__cta" href="youtube.html" data-wipe="YOUTUBE" data-cursor="open">
+            <span class="scene__cta-k">Click to see more</span>
+            <span class="scene__cta-arrow" aria-hidden="true">&#8594;</span>
+          </a>
+        </div>
+      </div>
+    </section>
 
-          <li class="chapter" id="sec-about" data-chapter="about" data-story>
-            <a class="row" href="about.html" data-door="about"
-               data-cap="About Me. A little about who I am." data-tag="Data readout">
-              <span class="row__num">02</span>
-              <span class="row__body">
-                <span class="row__title">About Me.</span>
-                <span class="row__desc">A little about who I am.</span>
-                <span class="row__more">Click to see more</span>
-              </span>
-              <span class="row__arrow" aria-hidden="true">&#8594;</span>
-            </a>
-            <div class="chapter__body">
-              <p class="chapter__text">Senior at Clay High School. Class of 2027. JV soccer forward and National Honor Society member.</p>
-              <ol class="story-timeline" aria-hidden="true">
-                <li style="--ti:0"><b>Senior</b><span>Class of 2027</span></li>
-                <li style="--ti:1"><b>Service</b><span>NHS, 80+ hours</span></li>
-                <li style="--ti:2"><b>Soccer</b><span>JV forward, 7-1-2</span></li>
-                <li style="--ti:3"><b>Debate</b><span>First place mock interview</span></li>
-              </ol>
-              <a class="chapter__go" href="about.html">Open About Me <span aria-hidden="true">&#8594;</span></a>
-            </div>
-          </li>
+    <section class="scene" id="sec-hobbies" data-scene="hobbies" aria-labelledby="sceneTitleHobbies">
+      <div class="scene__inner" data-story>
+        <p class="scene__label"><i aria-hidden="true"></i>Akif Khan / Sheet 05</p>
+        <h2 class="scene__title" id="sceneTitleHobbies" data-split="chars">Hobbies</h2>
+        <p class="scene__line">Football, chess, and design.</p>
+        <div class="scene__action">
+          <a class="scene__cta" href="hobbies.html" data-wipe="HOBBIES" data-cursor="open">
+            <span class="scene__cta-k">Click to see more</span>
+            <span class="scene__cta-arrow" aria-hidden="true">&#8594;</span>
+          </a>
+        </div>
+      </div>
+    </section>
 
-          <li class="chapter" id="sec-youtube" data-chapter="youtube" data-story>
-            <a class="row" href="youtube.html" data-door="youtube"
-               data-cap="YouTube. Games, coding, chess, visuals, and logos as Corelith." data-tag="Channel readout">
-              <span class="row__num">03</span>
-              <span class="row__body">
-                <span class="row__title">YouTube.</span>
-                <span class="row__desc">Games, coding, chess, visuals, and logos as Corelith.</span>
-                <span class="row__more">Click to see more</span>
-              </span>
-              <span class="row__arrow" aria-hidden="true">&#8594;</span>
-            </a>
-            <div class="chapter__body">
-              <p class="chapter__text">Videos as Corelith: games, coding, chess, visuals, and logos. 253 subscribers and 100 videos.</p>
-              <div class="ytmini" aria-hidden="true">
-                <figure style="--yi:0">
-                  <span class="ytmini__thumb"><img src="https://i.ytimg.com/vi/EBVhGEaFJ70/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="ytmini__play"></span></span>
-                  <figcaption>3.7K views</figcaption>
-                </figure>
-                <figure style="--yi:1">
-                  <span class="ytmini__thumb"><img src="https://i.ytimg.com/vi/Xk4Xh1mdTi8/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="ytmini__play"></span></span>
-                  <figcaption>336 views</figcaption>
-                </figure>
-                <figure style="--yi:2">
-                  <span class="ytmini__thumb"><img src="https://i.ytimg.com/vi/lcloYzxUuJk/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="ytmini__play"></span></span>
-                  <figcaption>29 views</figcaption>
-                </figure>
-                <figure style="--yi:3">
-                  <span class="ytmini__thumb"><img src="https://i.ytimg.com/vi/vDYmZaiiDcY/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="ytmini__play"></span></span>
-                  <figcaption>80 views</figcaption>
-                </figure>
-                <figure style="--yi:4">
-                  <span class="ytmini__thumb"><img src="https://i.ytimg.com/vi/pFYhxtmq-iU/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="ytmini__play"></span></span>
-                  <figcaption>72 views</figcaption>
-                </figure>
-              </div>
-              <a class="chapter__go" href="youtube.html">Open YouTube <span aria-hidden="true">&#8594;</span></a>
-            </div>
-          </li>
-
-          <li class="chapter" id="sec-hobbies" data-chapter="hobbies" data-story>
-            <a class="row" href="hobbies.html" data-door="hobbies"
-               data-cap="Hobbies. Football, chess, and design." data-tag="Football path">
-              <span class="row__num">04</span>
-              <span class="row__body">
-                <span class="row__title">Hobbies.</span>
-                <span class="row__desc">Football, chess, and design.</span>
-                <span class="row__more">Click to see more</span>
-              </span>
-              <span class="row__arrow" aria-hidden="true">&#8594;</span>
-            </a>
-            <div class="chapter__body">
-              <p class="chapter__text">Three things I like to do. Football photos, chess puzzles, and design you can try.</p>
-              <div class="story-hobbies" aria-hidden="true">
-                <div class="hrot" style="--hi:0">
-                  <span class="hrot__tag">01 / Field</span>
-                  <span class="hrot__name">Football</span>
-                  <span class="hrot__line">JV soccer forward. Team record 7-1-2.</span>
-                </div>
-                <div class="hrot" style="--hi:1">
-                  <span class="hrot__tag">02 / Board</span>
-                  <span class="hrot__name">Chess</span>
-                  <span class="hrot__line">Corelith chess. Three puzzles to try.</span>
-                </div>
-                <div class="hrot" style="--hi:2">
-                  <span class="hrot__tag">03 / Studio</span>
-                  <span class="hrot__name">Design</span>
-                  <span class="hrot__line">Graphic design, logos, and type.</span>
-                </div>
-              </div>
-              <a class="chapter__go" href="hobbies.html">Open Hobbies <span aria-hidden="true">&#8594;</span></a>
-            </div>
-          </li>
-
-          <li class="chapter" id="sec-links" data-chapter="links" data-story>
-            <a class="row" href="links.html" data-door="links"
-               data-cap="Links. Madadh, YouTube, and GitHub." data-tag="Link map">
-              <span class="row__num">05</span>
-              <span class="row__body">
-                <span class="row__title">Links.</span>
-                <span class="row__desc">Madadh, YouTube, and GitHub.</span>
-                <span class="row__more">Click to see more</span>
-              </span>
-              <span class="row__arrow" aria-hidden="true">&#8594;</span>
-            </a>
-            <div class="chapter__body">
-              <p class="chapter__text">Three public links. One map from me to Madadh, YouTube, and GitHub.</p>
-              <div class="nodeart" aria-hidden="true">
-                <span class="nline" style="--ang:-10deg;--li:0"></span>
-                <span class="nline" style="--ang:0deg;--li:1"></span>
-                <span class="nline" style="--ang:10deg;--li:2"></span>
-                <span class="nhub" style="--ni:0">AKIF</span>
-                <span class="nnode nnode--a" style="--ni:1">Madadh</span>
-                <span class="nnode nnode--b" style="--ni:2">YouTube</span>
-                <span class="nnode nnode--c" style="--ni:3">GitHub</span>
-              </div>
-              <a class="chapter__go" href="links.html">Open Links <span aria-hidden="true">&#8594;</span></a>
-            </div>
-          </li>
-        </ol>
-
-        <aside class="index__preview" aria-hidden="true">
-          <div class="preview__stage">
-            <canvas data-preview="projects"></canvas>
-            <canvas data-preview="about"></canvas>
-            <canvas data-preview="youtube"></canvas>
-            <canvas data-preview="hobbies"></canvas>
-            <canvas data-preview="links"></canvas>
-          </div>
-          <p class="preview__cap">
-            <strong id="doorCapA">Projects. Physics you can see and try.</strong>
-            <span id="doorCapB">Wing flow</span>
-          </p>
-        </aside>
+    <section class="scene" id="sec-links" data-scene="links" aria-labelledby="sceneTitleLinks">
+      <div class="scene__inner" data-story>
+        <p class="scene__label"><i aria-hidden="true"></i>Akif Khan / Sheet 06</p>
+        <h2 class="scene__title" id="sceneTitleLinks" data-split="chars">Links</h2>
+        <p class="scene__line">Madadh, YouTube, and GitHub.</p>
+        <div class="scene__action">
+          <a class="scene__cta" href="links.html" data-wipe="LINKS" data-cursor="open">
+            <span class="scene__cta-k">Click to see more</span>
+            <span class="scene__cta-arrow" aria-hidden="true">&#8594;</span>
+          </a>
+        </div>
       </div>
     </section>
   </main>
@@ -383,26 +251,25 @@
 
   <!-- Progress rail: current section name and number, click to jump -->
   <aside class="rail" id="rail" aria-label="Page sections">
-    <p class="rail__now"><span class="rail__n" id="railNum">01</span><span class="rail__of">/ 08</span><span class="rail__name" id="railName">Home</span></p>
+    <p class="rail__now"><span class="rail__n" id="railNum">01</span><span class="rail__of">/ 07</span><span class="rail__name" id="railName">Home</span></p>
     <div class="rail__list">
       <button class="rail__dot is-active" type="button" data-rail="hero" aria-current="true"><i aria-hidden="true"></i><span>01 Home</span></button>
-      <button class="rail__dot" type="button" data-rail="readouts"><i aria-hidden="true"></i><span>02 Readouts</span></button>
-      <button class="rail__dot" type="button" data-rail="projects"><i aria-hidden="true"></i><span>03 Projects</span></button>
-      <button class="rail__dot" type="button" data-rail="about"><i aria-hidden="true"></i><span>04 About Me</span></button>
-      <button class="rail__dot" type="button" data-rail="youtube"><i aria-hidden="true"></i><span>05 YouTube</span></button>
-      <button class="rail__dot" type="button" data-rail="hobbies"><i aria-hidden="true"></i><span>06 Hobbies</span></button>
-      <button class="rail__dot" type="button" data-rail="links"><i aria-hidden="true"></i><span>07 Links</span></button>
-      <button class="rail__dot" type="button" data-rail="footer"><i aria-hidden="true"></i><span>08 Footer</span></button>
+      <button class="rail__dot" type="button" data-rail="projects"><i aria-hidden="true"></i><span>02 Projects</span></button>
+      <button class="rail__dot" type="button" data-rail="about"><i aria-hidden="true"></i><span>03 About Me</span></button>
+      <button class="rail__dot" type="button" data-rail="youtube"><i aria-hidden="true"></i><span>04 YouTube</span></button>
+      <button class="rail__dot" type="button" data-rail="hobbies"><i aria-hidden="true"></i><span>05 Hobbies</span></button>
+      <button class="rail__dot" type="button" data-rail="links"><i aria-hidden="true"></i><span>06 Links</span></button>
+      <button class="rail__dot" type="button" data-rail="footer"><i aria-hidden="true"></i><span>07 Footer</span></button>
     </div>
   </aside>
 
-  <!-- Scroll prompt: large in the hero, then updates for each part -->
+  <!-- Scroll prompt: large in the hero, then updates for each part and hides in the footer -->
   <button class="scrollcue" id="scrollCue" type="button" aria-label="Scroll down to see more. Click to go to the next part.">
     <span class="scrollcue__text" id="scrollCueText">Scroll down to see more</span>
     <span class="scrollcue__arrow" id="scrollCueArrow" aria-hidden="true">&#8595;</span>
   </button>
 
-  <!-- Page transition wipe: green cover, paper plane, big page name -->
+  <!-- Page transition wipe: paper cover, paper plane, big page name, small green marker -->
   <div class="wipe" id="wipe" aria-hidden="true">
     <svg class="wipe__trail" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M-40 240 C 260 40, 560 260, 900 120 S 1180 60, 1260 96"/></svg>
     <svg class="wipe__plane" viewBox="0 0 64 64" aria-hidden="true">
@@ -420,7 +287,6 @@
   <script src="js/shell.js"></script>
   <script src="js/vendor/three.min.js"></script>
   <script src="js/hero.js"></script>
-  <script src="js/doors.js"></script>
   <script src="js/story.js"></script>
   <script>
     // Watchdog: if the 3D plane has not drawn its first frame, show the still
