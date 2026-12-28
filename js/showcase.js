@@ -644,6 +644,7 @@
     var cv = document.getElementById('hWheel');
     var wctx = cv ? cv.getContext('2d') : null;
     var lightEl = document.getElementById('dLight');
+    var lightOut = document.getElementById('dLightOut');
     var warnEl = document.getElementById('dWarn');
     var msgEl = document.getElementById('dMsg');
     var sample = document.getElementById('sample');
@@ -729,11 +730,12 @@
       return { w: w, h: h };
     }
     function drawWheel() {
+      var v = clamp(D.light, 0.15, 1);
+      if (lightOut) lightOut.textContent = Math.round(v * 100) + '%';
       var box = fitWheel();
       if (!box) return;
       var w = box.w, h = box.h;
       var cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 3;
-      var v = clamp(D.light, 0.15, 1);
       var p = pal();
       wctx.clearRect(0, 0, w, h);
       // Hue runs around the wheel. Saturation runs from the centre to the rim.

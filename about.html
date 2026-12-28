@@ -22,6 +22,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* First frame cover: never show the previous page before the wipe paints. */
+    html.wipe-enter { background: #F2EFE6; }
+    html.wipe-enter[data-theme="test-cell"] { background: #20241F; }
+    html.wipe-enter::before { content: ""; position: fixed; inset: 0; z-index: 9999; background: #F2EFE6; }
+    html.wipe-enter[data-theme="test-cell"]::before { background: #20241F; }
+    html.wipe-enter .wipe { transform: translateY(0); transition: none; }
+  </style>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="about">
@@ -104,7 +112,7 @@
           <img class="photo-frame__img" id="aboutPhoto" alt="Photo of Akif Khan" hidden>
           <figcaption class="photo-frame__slot" id="aboutPhotoNote">
             <span class="photo-frame__mark" aria-hidden="true"></span>
-            Photo coming soon
+            No photo yet
           </figcaption>
         </figure>
 
@@ -157,49 +165,41 @@
         <span class="label label--data">Fig. 07 / Timeline</span>
       </div>
 
-      <div class="tlbar">
-        <span class="timeline__drag"><i aria-hidden="true">&#8596;</i> Drag or swipe the cards</span>
-        <div class="timeline__arrows">
-          <button class="tlbtn" id="tlPrev" type="button" aria-label="Earlier timeline cards">&#8592;</button>
-          <button class="tlbtn" id="tlNext" type="button" aria-label="Later timeline cards">&#8594;</button>
-        </div>
-      </div>
-
-      <div class="timeline" id="timeline" tabindex="0" role="group"
-           aria-label="Timeline. Drag or use the left and right arrow keys to move. Cards tilt toward the pointer."
-           data-cursor="drag" data-reveal>
+      <div class="timeline" id="timeline" role="list"
+           aria-label="Timeline of my life so far."
+           data-reveal>
         <ol class="timeline__track" id="timelineTrack">
-          <li class="tcard" data-tilt tabindex="0">
+          <li class="tcard" role="listitem" data-tilt tabindex="0">
             <span class="tcard__when">Early years</span>
             <h3 class="tcard__title">India</h3>
             <p>I am from India.</p>
           </li>
-          <li class="tcard" data-tilt tabindex="0">
+          <li class="tcard" role="listitem" data-tilt tabindex="0">
             <span class="tcard__when">Past 4 to 5 years</span>
             <h3 class="tcard__title">America</h3>
             <p>I have lived in America for the past 4 to 5 years.</p>
           </li>
-          <li class="tcard" data-tilt tabindex="0">
+          <li class="tcard" role="listitem" data-tilt tabindex="0">
             <span class="tcard__when">Now</span>
             <h3 class="tcard__title">12th grade</h3>
             <p>I am in 12th grade at Clay High School.</p>
           </li>
-          <li class="tcard" data-tilt tabindex="0">
+          <li class="tcard" role="listitem" data-tilt tabindex="0">
             <span class="tcard__when">Class of 2027</span>
             <h3 class="tcard__title">Senior year</h3>
             <p>I am a senior and a future aerospace engineer.</p>
           </li>
-          <li class="tcard" data-tilt tabindex="0">
+          <li class="tcard" role="listitem" data-tilt tabindex="0">
             <span class="tcard__when">Now</span>
             <h3 class="tcard__title">Learning CAD</h3>
             <p>I am pursuing Autodesk and SolidWorks CAD certifications.</p>
           </li>
-          <li class="tcard" data-tilt tabindex="0">
+          <li class="tcard" role="listitem" data-tilt tabindex="0">
             <span class="tcard__when">Now</span>
             <h3 class="tcard__title">Madadh</h3>
             <p>I design the front end for Madadh, an AI phone assistant for small businesses.</p>
           </li>
-          <li class="tcard" data-tilt tabindex="0">
+          <li class="tcard" role="listitem" data-tilt tabindex="0">
             <span class="tcard__when">Over time</span>
             <h3 class="tcard__title">Corelith</h3>
             <p>I post videos as Corelith on YouTube.</p>

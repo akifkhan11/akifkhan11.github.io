@@ -95,15 +95,15 @@
   var renderer;
   try {
     renderer = new THREE.WebGLRenderer({
-      canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance'
+      canvas: canvas, antialias: true, alpha: true, powerPreference: 'default'
     });
   } catch (err) {
     showFallback('WebGL could not start');
     return;
   }
   renderer.setClearColor(0x000000, 0);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Shadows are drawn by a cheap soft blob only. Real shadow maps cost too much on scroll.
+  renderer.shadowMap.enabled = false;
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
   else renderer.outputEncoding = THREE.sRGBEncoding;
 
@@ -129,7 +129,7 @@
 
   var keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
   keyLight.position.set(1.2, 10, 1.8);
-  keyLight.castShadow = true;
+  keyLight.castShadow = false;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.left = -5;
   keyLight.shadow.camera.right = 5;
@@ -157,7 +157,7 @@
   gimbal.rotation.order = 'YXZ';
   flightG.add(gimbal);
   var model = new THREE.Group();
-  model.scale.setScalar(0.92);
+  model.scale.setScalar(0.88);
   gimbal.add(model);
 
   /* ---------- The exact paper dart model ---------- */
@@ -207,8 +207,8 @@
     side: THREE.DoubleSide
   });
   var planeMesh = new THREE.Mesh(faceGeo, faceMat);
-  planeMesh.castShadow = true;
-  planeMesh.receiveShadow = true;
+  planeMesh.castShadow = false;
+  planeMesh.receiveShadow = false;
   model.add(planeMesh);
 
   // Edges: every face edge once, as thin lines.
@@ -250,6 +250,7 @@
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -1.8;
   ground.receiveShadow = true;
+  ground.visible = false;
   scene.add(ground);
 
   // Soft dark blob that sits in the real shadow and moves with the plane.
@@ -258,8 +259,8 @@
     c.width = c.height = 128;
     var g = c.getContext('2d');
     var grd = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-    grd.addColorStop(0, 'rgba(0,0,0,0.55)');
-    grd.addColorStop(0.55, 'rgba(0,0,0,0.22)');
+    grd.addColorStop(0, 'rgba(0,0,0,0.30)');
+    grd.addColorStop(0.55, 'rgba(0,0,0,0.10)');
     grd.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = grd;
     g.fillRect(0, 0, 128, 128);
@@ -412,7 +413,7 @@
         keelRightRear: '#C4EABB', keelLeftRear: '#FAF8F0'
       },
       edge: '#363635', edgeOpacity: 0.95, fold: '#363635',
-      shadow: 0.18, blob: 0.2,
+      shadow: 0, blob: 0.145,
       path: '#595A4A', pathOpacity: 0.55,
       trail: '#3F9B3A', bg: '#F2EFE6',
       hemiSky: '#ffffff', hemiGround: '#d8d2c2', hemiInt: 2.7,
@@ -425,7 +426,7 @@
         keelRightRear: '#5FBE5C', keelLeftRear: '#8FEF86'
       },
       edge: '#B0FE76', edgeOpacity: 1, fold: '#B0FE76',
-      shadow: 0.42, blob: 0.5,
+      shadow: 0, blob: 0.28,
       path: '#81E979', pathOpacity: 0.42,
       trail: '#B0FE76', bg: '#20241F',
       hemiSky: '#dfe9da', hemiGround: '#20241F', hemiInt: 1.5,
@@ -535,6 +536,7 @@
     setText(aoaOut, 'angleTxt', aTxt);
     setText(aspOut, 'aspTxt', String(Math.round(speed)).padStart(3, '0'));
     setText(statusOut, 'statusTxt', status);
+    if (statusOut && statusOut.parentElement) statusOut.parentElement.classList.toggle('is-stall', status === 'STALL');
   }
 
   /* ---------- Layout ---------- */
@@ -542,7 +544,7 @@
     var r = stage.getBoundingClientRect();
     stageW = Math.max(1, r.width);
     stageH = Math.max(1, r.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(stageW, stageH, false);
     camera.aspect = stageW / stageH;
     baseD = BASE_DIST * clamp(1.18 / camera.aspect, 1, 1.5);
@@ -687,10 +689,7 @@
   syncWindBtn();
 
   state.scrollT = clamp(window.scrollY / Math.max(1, heroH), 0, 1);
-  window.addEventListener('scroll', function () {
-    state.scrollT = clamp(window.scrollY / Math.max(1, heroH), 0, 1);
-    if (!isReduced()) wake();
-  }, { passive: true });
+  // Scroll only moves the hero out of view naturally. No camera push, so no cropped frames.
 
   /* ---------- Pause when hidden or off screen ---------- */
   document.addEventListener('visibilitychange', function () {
@@ -846,8 +845,8 @@
     // Compose angles around the starting view: yaw -25, pitch 18, roll 18.
     // Wind adds a small lift, tilt, and shake.
     var wc = state.windCur;
-    var yaw = BASE_YAW + state.px * 0.26 + fYaw + state.oy + state.gust * 0.2 + state.scroll * 0.08 + fYawAdd + wc * Math.sin(state.time * 2.3) * 0.028;
-    var pitch = BASE_PITCH + state.py * 0.12 + fPitch + state.op + state.gust * 0.1 + fPitchAdd - state.scroll * 0.03 + wc * (0.075 + Math.sin(state.time * 4.1) * 0.02);
+    var yaw = BASE_YAW + state.px * 0.26 + fYaw + state.oy + state.gust * 0.2 + fYawAdd + wc * Math.sin(state.time * 2.3) * 0.028;
+    var pitch = BASE_PITCH + state.py * 0.12 + fPitch + state.op + state.gust * 0.1 + fPitchAdd + wc * (0.075 + Math.sin(state.time * 4.1) * 0.02);
     var roll = BASE_ROLL + fRoll - state.gust * 0.42 + fRollAdd + wc * Math.sin(state.time * 3.2 + 0.5) * 0.04;
     gimbal.rotation.set(pitch, yaw, roll);
 
@@ -871,8 +870,8 @@
     blob.position.x = 0.2 + loopX * 0.5 + state.gust * 0.7;
     blob.position.z = 0.1 + loopZ * 0.5;
 
-    // Camera: scroll lifts and backs off a little.
-    camera.position.set(0, state.scroll * 0.55, baseD + state.scroll * 0.9);
+    // Camera stays fixed while the hero scrolls away. No zoom or crop jump.
+    camera.position.set(0, 0, baseD);
     camera.lookAt(0, 0, 0);
 
     // Trail while in flight.
@@ -894,7 +893,8 @@
     var speed = window.AkifAir ? window.AkifAir.value() : 42;
     var status = flightActive ? 'LOOP' : (Math.abs(state.gust) > 0.14 ? 'GUST' : (windOn && wc > 0.5 ? 'WIND' : 'GLIDE'));
     lastStatus = status;
-    readouts(18 + (pitch - BASE_PITCH) * 180 / Math.PI, speed + wc * 16, status);
+    var idleTick = Math.sin(state.time * 0.85) * 0.35;
+    readouts(18 + (pitch - BASE_PITCH) * 180 / Math.PI + idleTick, speed + wc * 16, status);
     return true;
   }
 

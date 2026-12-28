@@ -24,6 +24,7 @@
   function wake() { if (window.AkifLoop) window.AkifLoop.wake(); }
 
   var hero = document.getElementById('hero');
+  var heroStage = document.getElementById('heroStage');
   var flight = document.getElementById('heroFlight');
   var trailCanvas = document.getElementById('trailCanvas');
   var flyer = document.getElementById('heroFlyer');
@@ -78,7 +79,7 @@
     layout.w = Math.max(1, window.innerWidth);
     layout.h = Math.max(1, window.innerHeight);
     layout.heroH = Math.max(1, hero ? hero.offsetHeight : 1);
-    layout.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    layout.dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     layout.max = Math.max(0, docEl.scrollHeight - window.innerHeight);
     layout.tops = sections.map(function (s) {
       if (!s.el) return 0;
@@ -137,6 +138,8 @@
 
     if (key !== activeKey) {
       activeKey = key;
+      document.body.setAttribute('data-hue', key);
+      scenes.forEach(function (sc) { sc.el.classList.toggle('is-current', sc.el.getAttribute('data-scene') === key); });
       if (railNum) railNum.textContent = sec.num;
       if (railName) railName.textContent = sec.name;
       railButtons.forEach(function (b) {
@@ -151,7 +154,8 @@
     var pastHero = key !== 'hero' || y > layout.heroH * 0.28;
     var prompt = sec.prompt;
     if (key === 'hero' && y > layout.heroH * 0.25) prompt = 'Scroll for Projects';
-    var hidden = key === 'footer';
+    var footerTop = layout.tops[6] || layout.max;
+    var hidden = key === 'footer' || y > footerTop - layout.h * 0.18;
     var compact = pastHero && !hidden;
 
     if (cue) {
@@ -258,9 +262,9 @@
     var ang = Math.atan2(dy, dx) * 180 / Math.PI;
     // The plane banks as it turns, then levels out for the dive.
     var bank = 0.78 + 0.22 * Math.sin(raw * Math.PI);
-    var scale = clamp(Math.min(w, h) / 820, 0.62, 1.1);
+    var scale = clamp(Math.min(w, h) / 920, 0.55, 0.95);
     var fade = clamp(raw / 0.06, 0, 1) * clamp((1 - raw) / 0.10, 0, 1);
-    var size = 88 * scale;
+    var size = 78 * scale;
     flyer.style.opacity = fade.toFixed(3);
     flyer.style.transform = 'translate3d(' + (x - size / 2).toFixed(1) + 'px,' + (yy - size / 2).toFixed(1) + 'px,0) rotate(' + ang.toFixed(2) + 'deg) scale(1,' + bank.toFixed(3) + ')';
 
@@ -316,14 +320,191 @@
       var col = i % 4; // AKIF and KHAN each have four letters
       var local = clamp((p - i * 0.015) / 0.70, 0, 1);
       var e = easeOut(local);
-      var fx = ((col - 1.5) * 26) * e;
-      var fy = -(26 + (col % 2) * 14) * e;
-      var fr = (col < 2 ? -1 : 1) * 7 * e;
+      var fx = ((col - 1.5) * 8) * e;
+      var fy = -(18 + (col % 2) * 6) * e;
+      var fr = (col < 2 ? -1 : 1) * 2.2 * e;
       el.style.setProperty('--fly-x', fx.toFixed(1) + 'px');
       el.style.setProperty('--fly-y', fy.toFixed(1) + 'px');
       el.style.setProperty('--fly-r', fr.toFixed(2) + 'deg');
-      el.style.setProperty('--fly-o', (1 - e).toFixed(3));
+      el.style.setProperty('--fly-o', '1');
     }
+  }
+
+  /* ---------- Scene titles: clickable, cursor-near letters, plane loop ---------- */
+  var hoverState = { lastNow: 0 };
+  function hexToRgb(hex) {
+    var h = String(hex || '#81E979').replace('#', '');
+    if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+  function titlePalette() {
+    var p = window.AkifTheme ? window.AkifTheme.palette() : { ink: '#363635', green: '#81E979' };
+    return { ink: hexToRgb(p.ink), green: hexToRgb(p.green), inkHex: p.ink, greenHex: p.green };
+  }
+  scenes.forEach(function (sc) {
+    var title = sc.title;
+    if (!title) return;
+    sc.hover = false; sc.hov = 0; sc.leave = false;
+    sc.nearT = sc.letters.map(function () { return 0; });
+    sc.near = sc.letters.map(function () { return 0; });
+    sc.rects = [];
+    sc.titleRect = null;
+    title.setAttribute('role', 'link');
+    title.setAttribute('tabindex', '0');
+    title.setAttribute('data-cursor', 'open');
+    title.title = 'Open the ' + (title.getAttribute('aria-label') || '') + ' page';
+    title.addEventListener('click', function (e) {
+      e.preventDefault();
+      var cta = sc.el.querySelector('.scene__cta');
+      if (cta) cta.click();
+    });
+    title.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        var cta = sc.el.querySelector('.scene__cta');
+        if (cta) cta.click();
+      }
+    });
+    function cacheRects() {
+      sc.titleRect = title.getBoundingClientRect();
+      sc.rects = sc.letters.map(function (px) { return px.getBoundingClientRect(); });
+    }
+    title.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse' || isReduced()) return;
+      cacheRects();
+      sc.hover = true; sc.hov = 0;
+      title.classList.add('is-hover');
+      startTitleLoop(sc);
+      wake();
+    });
+    title.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || isReduced()) return;
+      if (!sc.titleRect) cacheRects();
+      for (var i = 0; i < sc.rects.length; i++) {
+        var r = sc.rects[i];
+        var dx = e.clientX - (r.left + r.width / 2);
+        var dy = e.clientY - (r.top + r.height / 2);
+        var d = Math.sqrt(dx * dx + dy * dy);
+        sc.nearT[i] = clamp(1 - d / 170, 0, 1);
+      }
+      wake();
+    });
+    title.addEventListener('pointerleave', function () {
+      sc.hover = false;
+      for (var i = 0; i < sc.nearT.length; i++) sc.nearT[i] = 0;
+      title.classList.remove('is-hover');
+      if (titleLoop.key === sc.el.getAttribute('data-scene')) cancelTitleLoop();
+      wake();
+    });
+  });
+
+  /* ---------- Small plane loop when a title is hovered ---------- */
+  var titleLoop = { start: -1, sc: null, key: '' };
+  function cancelTitleLoop() {
+    if (titleLoop.start < 0) return;
+    titleLoop.start = -1; titleLoop.sc = null; titleLoop.key = '';
+    if (trailCtx) trailCtx.clearRect(0, 0, layout.w, layout.h);
+    if (flyer) flyer.style.opacity = '0';
+    wake();
+  }
+  function startTitleLoop(sc) {
+    if (!trailCtx || !flyer || !sc.titleRect || sc.titleRect.top < 0 || sc.titleRect.bottom > layout.h) return;
+    titleLoop.start = performance.now();
+    titleLoop.key = sc.el.getAttribute('data-scene');
+    titleLoop.sc = {
+      x: clamp(sc.titleRect.left + sc.titleRect.width * 0.72, 120, layout.w - 150),
+      y: clamp(sc.titleRect.top + sc.titleRect.height * 0.35, 100, layout.h - 150)
+    };
+  }
+  function paintTitleLoop(now) {
+    if (titleLoop.start < 0 || isReduced()) return false;
+    var t = (now - titleLoop.start) / 1050;
+    if (titleLoop.key && titleLoop.key !== activeKey) {
+      titleLoop.start = -1; titleLoop.sc = null; titleLoop.key = '';
+      if (trailCtx) trailCtx.clearRect(0, 0, layout.w, layout.h);
+      flyer.style.opacity = '0';
+      return false;
+    }
+    if (t >= 1 || !titleLoop.sc) {
+      titleLoop.start = -1; titleLoop.sc = null; titleLoop.key = '';
+      paintAll(window.scrollY, now);
+      return false;
+    }
+    var c = trailCtx, pt = titleLoop.sc;
+    var rx = clamp(layout.w * 0.075, 52, 104), ry = rx * 0.52;
+    var cx = pt.x + rx * 1.15, cy = pt.y - ry * 0.25;
+    c.clearRect(0, 0, layout.w, layout.h);
+    c.save();
+    c.lineWidth = 1.8;
+    c.setLineDash([8, 7]);
+    c.strokeStyle = titlePalette().inkHex;
+    c.globalAlpha = 0.8;
+    c.beginPath();
+    var steps = 40, upto = Math.max(2, Math.ceil(steps * t));
+    for (var k = 0; k <= upto; k++) {
+      var u = (k / steps) * Math.min(1, t + 0.08);
+      var px = cx + Math.cos(u * Math.PI * 2) * rx;
+      var py = cy + Math.sin(u * Math.PI * 2) * ry - Math.sin(u * Math.PI) * 14;
+      if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.stroke();
+    c.setLineDash([2, 12]);
+    c.strokeStyle = titlePalette().greenHex;
+    c.lineWidth = 2.4;
+    c.globalAlpha = 0.75;
+    c.stroke();
+    c.restore();
+    var a = Math.min(1, t) * Math.PI * 2;
+    var fx = cx + Math.cos(a) * rx;
+    var fy = cy + Math.sin(a) * ry - Math.sin(a * 0.5) * 14;
+    var sz = 46;
+    flyer.style.opacity = clamp((1 - t) / 0.16, 0, 1).toFixed(3);
+    flyer.style.transform = 'translate3d(' + (fx - sz / 2).toFixed(1) + 'px,' + (fy - sz / 2).toFixed(1) + 'px,0) rotate(' + (a * 180 / Math.PI + 110).toFixed(1) + 'deg) scale(0.86)';
+    return true;
+  }
+
+  function paintSceneHover(now) {
+    var dt = hoverState.lastNow ? Math.min(0.05, (now - hoverState.lastNow) / 1000) : 0.016;
+    hoverState.lastNow = now;
+    var need = false;
+    var pal = titlePalette();
+    for (var si = 0; si < scenes.length; si++) {
+      var sc = scenes[si];
+      if (!sc.title || !sc.letters.length) continue;
+      var active = sc.hover || sc.hov > 0.002 || sc.leave;
+      if (!active) continue;
+      sc.hov += ((sc.hover ? 1 : 0) - sc.hov) * Math.min(1, dt * (sc.hover ? 4.2 : 7));
+      var anyNear = false;
+      for (var i = 0; i < sc.letters.length; i++) {
+        sc.near[i] += (sc.nearT[i] - sc.near[i]) * Math.min(1, dt * 16);
+        if (sc.near[i] > 0.002 || sc.nearT[i] > 0.002) anyNear = true;
+        var px = sc.letters[i];
+        var local = clamp((sc.hov - i * 0.055) / 0.62, 0, 1);
+        var lift = clamp((sc.hov - i * 0.045) / 0.46, 0, 1);
+        var near = clamp(sc.near[i], 0, 1);
+        var mix = local * local * (3 - 2 * local);
+        // Outline first, then green fill sweeps left to right.
+        px.style.color = 'rgba(' + pal.green.r + ',' + pal.green.g + ',' + pal.green.b + ',' + (0.08 + 0.92 * mix).toFixed(3) + ')';
+        px.style.webkitTextStroke = ((1.8 * sc.hov)).toFixed(2) + 'px ' + pal.inkHex;
+        px.style.setProperty('--hlift', (lift * 0.10).toFixed(3) + 'em');
+        px.style.setProperty('--near', near.toFixed(3));
+      }
+      if (sc.hov > 0.002 || anyNear || sc.hover) {
+        need = true;
+        sc.leave = true;
+      } else {
+        // Fully settled: clean inline styles.
+        sc.leave = false;
+        for (var j = 0; j < sc.letters.length; j++) {
+          var el = sc.letters[j];
+          el.style.color = '';
+          el.style.webkitTextStroke = '';
+          el.style.removeProperty('--hlift');
+          el.style.removeProperty('--near');
+        }
+      }
+    }
+    return need;
   }
 
   /* ---------- Scenes: letter stagger, scale down as they leave ---------- */
@@ -350,7 +531,7 @@
       // Enter: letters rise as the section comes up the screen.
       var inP = clamp((vh - top) / (vh * 0.72), 0, 1);
       // Exit: section scales down and fades as it leaves the top.
-      var outP = clamp(-top / (vh * 0.85), 0, 1);
+      var outP = clamp((-top - vh * 0.45) / (vh * 0.55), 0, 1);
       sc.inner.style.setProperty('--in', easeOut(inP).toFixed(3));
       sc.inner.style.setProperty('--cta', easeOut(clamp((inP - 0.42) / 0.58, 0, 1)).toFixed(3));
       sc.inner.style.setProperty('--out', easeOut(outP).toFixed(3));
@@ -368,8 +549,25 @@
   }
 
   /* ---------- One shared loop draw ---------- */
+  // The 3D stage fades and shrinks early as the hero leaves, so it never shows up as a cropped giant plane.
+  function paintHeroStage(y) {
+    if (!heroStage) return;
+    var p = clamp(y / (layout.heroH * 0.44), 0, 1);
+    if (p <= 0.001) {
+      heroStage.style.opacity = ''; heroStage.style.transform = '';
+      heroStage.style.visibility = ''; heroStage.style.pointerEvents = '';
+      return;
+    }
+    var e = p * p * (3 - 2 * p);
+    heroStage.style.opacity = (1 - e).toFixed(3);
+    heroStage.style.transform = isReduced() ? '' : 'translate3d(0,' + (e * 42).toFixed(1) + 'px,0) scale(' + (1 - e * 0.22).toFixed(3) + ')';
+    heroStage.style.visibility = p >= 0.999 ? 'hidden' : 'visible';
+    heroStage.style.pointerEvents = p > 0.08 ? 'none' : '';
+  }
+
   function paintAll(y, now) {
     paintActive(y);
+    paintHeroStage(y);
     if (isReduced()) return false;
     paintLetters(y);
     paintScenes(y);
@@ -378,7 +576,10 @@
 
   function frame(now) {
     if (isReduced()) return false;
-    return paintAll(window.scrollY, now);
+    var need = paintAll(window.scrollY, now);
+    if (paintSceneHover(now)) need = true;
+    if (paintTitleLoop(now)) need = true;
+    return need;
   }
 
   // One passive scroll listener for the whole story.

@@ -565,16 +565,8 @@
       else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); openDetail(idx); }
     });
 
-    // ---- Wheel / trackpad scroll ----
-    deck.addEventListener('wheel', function (e) {
-      if (Math.abs(e.deltaX) < 4 && Math.abs(e.deltaY) < 4) return;
-      e.preventDefault();
-      var now = performance.now();
-      if (now - lastWheel < 420) return;
-      lastWheel = now;
-      var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      go(idx + (d > 0 ? 1 : -1));
-    }, { passive: false });
+    // The deck never takes over page scroll. Use buttons, drag, or arrow keys.
+    // (An earlier wheel handler called preventDefault and trapped the page.)
 
     if (prevBtn) prevBtn.addEventListener('click', function () { go(idx - 1); });
     if (nextBtn) nextBtn.addEventListener('click', function () { go(idx + 1); });
@@ -751,9 +743,10 @@
       update();
     }
 
-    // Draggable timeline: drag or swipe the row, or use the arrow keys.
+    // Timeline now wraps as a normal grid (no sideways scrollbar, no drag trap).
     var tl = document.getElementById('timeline');
     if (!tl) return;
+    return;
     var down = false, startX = 0, startLeft = 0;
 
     tl.addEventListener('pointerdown', function (e) {

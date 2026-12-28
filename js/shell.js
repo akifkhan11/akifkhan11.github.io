@@ -185,7 +185,7 @@
 
     window.addEventListener('scroll', function () {
       var y = window.scrollY;
-      if (!isReduced()) air.energy = Math.min(120, air.energy + Math.abs(y - air.lastScroll) * 0.9);
+      if (!isReduced()) air.energy = Math.min(30, air.energy + Math.abs(y - air.lastScroll) * 0.12);
       air.lastScroll = y;
       wake();
     }, { passive: true });
@@ -194,7 +194,7 @@
       if (e.pointerType !== 'mouse') return;
       if (air.lastX !== null && !isReduced()) {
         var d = Math.abs(e.clientX - air.lastX) + Math.abs(e.clientY - air.lastY);
-        air.energy = Math.min(120, air.energy + d * 0.06);
+        air.energy = Math.min(30, air.energy + d * 0.015);
       }
       air.lastX = e.clientX;
       air.lastY = e.clientY;
@@ -208,13 +208,13 @@
       if (barEl) {
         barEl.style.transform = 'scaleX(' + (0.10 + clamp((air.shown - 42) / 118, 0, 1) * 0.90).toFixed(3) + ')';
       }
-      if (tele) tele.classList.toggle('is-fast', air.shown > 78);
+      if (tele) tele.classList.remove('is-fast');
     }
 
     paint();
 
     AkifLoop.add(function (now, dt) {
-      var target = isReduced() ? 42 : Math.min(160, 42 + air.energy);
+      var target = isReduced() ? 42 : Math.min(72, 42 + air.energy);
       air.energy *= Math.pow(0.05, dt);
       air.shown += (target - air.shown) * Math.min(1, dt * 6);
       if (Math.abs(target - air.shown) < 0.15) {
@@ -317,25 +317,23 @@
     if (!fineMQ.matches || isReduced()) return;
 
     var ring = cursor.querySelector('.cursor__ring');
-    var ticks = cursor.querySelector('.cursor__ticks');
     var dot = cursor.querySelector('.cursor__dot');
     var label = cursor.querySelector('.cursor__label');
     var waveEl = cursor.querySelector('.cursor__wave');
-    if (!ring || !ticks || !dot || !label || !waveEl) return;
+    if (!ring || !dot || !label || !waveEl) return;
 
     var st = {
-      x: -100, y: -100, rx: -100, ry: -100, vx: 0, vy: 0,
-      scale: 1, sv: 0, rot: 0, rv: 0,
-      on: false, down: false, mode: '', native: false,
-      wave: -1, speed: 0, lastX: 0, lastY: 0, lastT: 0
+      x: -100, y: -100, rx: -100, ry: -100,
+      scale: 1, rot: 0, on: false, down: false, mode: '',
+      native: false, wave: -1, lastLabel: '', lastT: 0, slow: 0, natUntil: 0
     };
-    var lastLabel = '';
 
     function setNative(native) {
       if (native === st.native) return;
       st.native = native;
-      docEl.classList.toggle('cursor-on', !native && st.on);
       cursor.classList.toggle('is-native', native);
+      if (native) docEl.classList.remove('cursor-on');
+      else if (st.on) docEl.classList.add('cursor-on');
     }
 
     function modeFor(t) {
@@ -343,60 +341,45 @@
       var tag = t.closest('[data-cursor]');
       if (tag) {
         var v = tag.getAttribute('data-cursor');
-        if (v === 'drag') return 'drag';
-        if (v === 'open') return 'open';
-        if (v === 'try') return 'try';
-        if (v === 'replay') return 'replay';
-        if (v === 'shoot') return 'shoot';
-        if (v === 'move') return 'move';
-        if (v === 'pick') return 'pick';
-        if (v === 'watch') return 'watch';
+        if (v === 'drag' || v === 'open' || v === 'try' || v === 'replay' || v === 'shoot' || v === 'move' || v === 'pick' || v === 'watch') return v;
       }
       if (t.closest('a, button, [role="switch"], .row, .gauge, .linkrow, .pills li, .loglist li, .biglink, .topic')) return 'open';
-      if (t.closest('#hero')) return 'hero';
+      if (t.closest('#heroStage')) return 'drag';
       return '';
     }
 
     document.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
+      var now = performance.now();
       if (!st.on) {
         st.on = true;
         st.x = e.clientX; st.y = e.clientY;
         st.rx = e.clientX; st.ry = e.clientY;
-        st.lastX = e.clientX; st.lastY = e.clientY;
-        st.lastT = performance.now();
+        st.lastT = now;
         cursor.classList.add('is-on');
         docEl.classList.add('cursor-on');
       }
-      var now = performance.now();
-      var dt = Math.max(8, now - st.lastT);
-      var d = Math.sqrt((e.clientX - st.lastX) * (e.clientX - st.lastX) + (e.clientY - st.lastY) * (e.clientY - st.lastY));
-      st.speed += (d / dt * 16 - st.speed) * 0.4;
       st.x = e.clientX; st.y = e.clientY;
-      st.lastX = e.clientX; st.lastY = e.clientY; st.lastT = now;
 
       var t = e.target;
-      var isText = t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]');
-      // Keep the normal pointer on links, buttons and form controls so the
-      // custom ring and label never cover button text.
-      // Video cards ask for the custom WATCH label, so keep the ring on them.
-      var watchEl = t && t.closest && t.closest('[data-cursor="watch"]');
-      var isControl = !watchEl && t && t.closest && t.closest('a, button, label, [role="switch"], [role="button"]');
-      if (isText || isControl) {
-        setNative(true);
-      } else {
-        setNative(false);
-        docEl.classList.add('cursor-on');
-      }
+      var isText = !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]'));
+      // One cursor only. Native cursor returns for text fields or if frames drop.
+      setNative(isText || now < st.natUntil);
 
       var mode = modeFor(t);
       if (mode !== st.mode) {
         st.mode = mode;
         cursor.classList.toggle('is-open', mode === 'open');
         cursor.classList.toggle('is-drag', mode === 'drag');
-        cursor.classList.toggle('is-hero', mode === 'hero');
       }
       wake();
+    }, { passive: true });
+
+    // A label from before a scroll can point at the wrong thing. Reset it until the pointer moves.
+    window.addEventListener('scroll', function () {
+      if (!st.mode) return;
+      st.mode = '';
+      cursor.classList.remove('is-open', 'is-drag');
     }, { passive: true });
 
     function leave() {
@@ -409,56 +392,44 @@
 
     document.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || !st.on) return;
-      st.down = true;
-      st.wave = 0;
-      wake();
+      st.down = true; st.wave = 0; wake();
     }, { passive: true });
     document.addEventListener('pointerup', function () {
       if (!st.down) return;
-      st.down = false;
-      wake();
+      st.down = false; wake();
     }, { passive: true });
 
     AkifLoop.add(function (now, dt) {
       if (!st.on) return false;
 
-      // Dot follows the pointer at once. The ring follows with a spring.
-      dot.style.transform = 'translate3d(' + (st.x - st.rx).toFixed(1) + 'px,' + (st.y - st.ry).toFixed(1) + 'px,0)';
+      // Light ring: a fast lerp, not a long spring. Dot stays exact under the pointer.
+      var k = Math.min(1, dt * 26);
+      st.rx += (st.x - st.rx) * k;
+      st.ry += (st.y - st.ry) * k;
+      cursor.style.transform = 'translate3d(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px,0)';
+      var offX = st.rx - st.x, offY = st.ry - st.y;
 
-      st.vx += ((st.x - st.rx) * 190 - st.vx * 24) * dt;
-      st.vy += ((st.y - st.ry) * 190 - st.vy * 24) * dt;
-      st.rx += st.vx * dt;
-      st.ry += st.vy * dt;
-      cursor.style.transform = 'translate3d(' + st.rx.toFixed(1) + 'px,' + st.ry.toFixed(1) + 'px,0)';
+      var target = (st.mode === 'open' || st.mode === 'watch' || st.mode === 'pick') ? 1.45
+        : (st.mode === 'drag' || st.mode === 'move' || st.mode === 'try') ? 1.55
+        : (st.mode === 'replay' || st.mode === 'shoot') ? 1.4 : 1;
+      if (st.down) target *= 0.78;
+      st.scale += (target - st.scale) * Math.min(1, dt * 30);
+      ring.style.transform = 'translate3d(' + offX.toFixed(1) + 'px,' + offY.toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + st.scale.toFixed(3) + ')';
+      if (st.mode === 'drag') st.rot = (st.rot + dt * 25) % 360;
+      else st.rot = 0;
+      var ticks = cursor.querySelector('.cursor__ticks');
+      if (ticks) ticks.style.transform = 'translate3d(' + offX.toFixed(1) + 'px,' + offY.toFixed(1) + 'px,0) translate(-50%,-50%) rotate(' + st.rot.toFixed(1) + 'deg)';
 
-      // Ring grows over links and index rows, pulls in on click.
-      var target = (st.mode === 'open' || st.mode === 'replay' || st.mode === 'try' || st.mode === 'shoot' || st.mode === 'move' || st.mode === 'pick' || st.mode === 'watch') ? 2 : st.mode === 'drag' ? 1.7 : st.mode === 'hero' ? 1.25 : 1;
-      if (st.down) target *= 0.72;
-      st.sv += ((target - st.scale) * 260 - st.sv * 26) * dt;
-      st.scale += st.sv * dt;
-      ring.style.transform = 'translate(-50%,-50%) scale(' + st.scale.toFixed(3) + ')';
-
-      // Ticks turn a little with pointer speed and scale with the ring.
-      var rotTarget = clamp(st.speed * 2.2, -30, 30);
-      st.speed *= Math.pow(0.002, dt);
-      st.rv += ((rotTarget - st.rot) * 180 - st.rv * 22) * dt;
-      st.rot += st.rv * dt;
-      ticks.style.transform = 'translate(-50%,-50%) rotate(' + st.rot.toFixed(2) + 'deg) scale(' + st.scale.toFixed(3) + ')';
-
-      // Click shockwave.
       if (st.wave >= 0) {
-        st.wave += dt / 0.42;
-        if (st.wave >= 1) {
-          st.wave = -1;
-          waveEl.style.opacity = '0';
-        } else {
+        st.wave += dt / 0.36;
+        if (st.wave >= 1) { st.wave = -1; waveEl.style.opacity = '0'; }
+        else {
           var e = 1 - Math.pow(1 - st.wave, 2);
-          waveEl.style.transform = 'translate(-50%,-50%) scale(' + (0.8 + e * 2.8).toFixed(3) + ')';
+          waveEl.style.transform = 'translate3d(' + offX.toFixed(1) + 'px,' + offY.toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + (0.8 + e * 2.2).toFixed(3) + ')';
           waveEl.style.opacity = (1 - st.wave).toFixed(3);
         }
       }
 
-      // Label.
       var text = '';
       if (st.mode === 'open') text = 'OPEN';
       else if (st.mode === 'drag') text = 'DRAG';
@@ -468,27 +439,30 @@
       else if (st.mode === 'move') text = 'MOVE';
       else if (st.mode === 'pick') text = 'PICK';
       else if (st.mode === 'watch') text = 'WATCH';
-      else if (st.mode === 'hero') text = 'GUST';
-      if (text !== lastLabel) {
-        lastLabel = text;
+      if (text !== st.lastLabel) {
+        st.lastLabel = text;
         label.textContent = text;
         label.classList.toggle('is-on', text !== '');
       }
-      label.style.transform = 'translate3d(' + (st.x - st.rx + 26).toFixed(1) + 'px,' + (st.y - st.ry + 22).toFixed(1) + 'px,0)';
+      // Label sits clear of the pointer: below and to the right, small.
+      label.style.transform = 'translate3d(' + (offX + 16).toFixed(1) + 'px,' + (offY + 16).toFixed(1) + 'px,0)';
 
-      // Keep running while anything is still in motion.
-      if (Math.abs(st.x - st.rx) > 0.1 || Math.abs(st.y - st.ry) > 0.1 || Math.abs(st.vx) > 0.6 || Math.abs(st.vy) > 0.6) return true;
-      if (Math.abs(st.scale - target) > 0.01 || Math.abs(st.sv) > 0.02) return true;
-      if (Math.abs(st.rot - rotTarget) > 0.15 || Math.abs(st.rv) > 0.1) return true;
-      if (st.wave >= 0) return true;
-      if (st.mode === 'hero') return true;
+      // Native cursor fallback when frames drop below about 22 fps.
+      if (dt > 0.045) st.slow += 1;
+      else st.slow = Math.max(0, st.slow - 1);
+      if (st.slow > 6) { st.natUntil = now + 1400; st.slow = 0; }
+      if (now < st.natUntil) setNative(true);
+      else if (st.native && !(document.activeElement && document.activeElement.matches && document.activeElement.matches('input, textarea, select'))) setNative(false);
+
+      if (Math.abs(offX) > 0.2 || Math.abs(offY) > 0.2) return true;
+      if (Math.abs(st.scale - target) > 0.01) return true;
+      if (st.wave >= 0 || st.mode === 'drag' || now < st.natUntil) return true;
       return false;
     });
 
-    // If the motion setting changes while the page is open, give the normal cursor back.
     if (reducedMQ.addEventListener) {
       reducedMQ.addEventListener('change', function () {
-        if (isReduced()) { leave(); }
+        if (isReduced()) { leave(); setNative(true); }
       });
     }
   }

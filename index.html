@@ -22,6 +22,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* First frame cover: never show the previous page before the wipe paints. */
+    html.wipe-enter { background: #F2EFE6; }
+    html.wipe-enter[data-theme="test-cell"] { background: #20241F; }
+    html.wipe-enter::before { content: ""; position: fixed; inset: 0; z-index: 9999; background: #F2EFE6; }
+    html.wipe-enter[data-theme="test-cell"]::before { background: #20241F; }
+    html.wipe-enter .wipe { transform: translateY(0); transition: none; }
+  </style>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="home">
@@ -238,6 +246,7 @@
 
   <!-- ================= FOOTER ================= -->
   <footer class="footer" id="footer" data-story>
+    <p class="footer__big" aria-hidden="true">Akif Khan</p>
     <div class="footer__row">
       <p class="footer__name">Akif Khan. Class of 2027.</p>
       <p class="footer__links">
@@ -288,6 +297,7 @@
   <script src="js/vendor/three.min.js"></script>
   <script src="js/hero.js"></script>
   <script src="js/story.js"></script>
+  <script src="js/shapes.js"></script>
   <script>
     // Watchdog: if the 3D plane has not drawn its first frame, show the still
     // paper plane drawing. The hero is never left empty.
