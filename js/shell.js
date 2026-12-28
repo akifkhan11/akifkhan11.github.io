@@ -495,11 +495,35 @@
 
   /* ======================================================================
      6. PAGE TRANSITION WIPE
+     Green cover, paper plane, big page name. Slide in 0.24s, page loads
+     under the cover, slide out 0.24s. No blank wait. Reduced motion skips it.
      ====================================================================== */
+  var WIPE_PAGES = {
+    index: ['HOME', 'Sheet 01'],
+    projects: ['PROJECTS', 'Sheet 02'],
+    about: ['ABOUT ME', 'Sheet 03'],
+    youtube: ['YOUTUBE', 'Sheet 04'],
+    hobbies: ['HOBBIES', 'Sheet 05'],
+    links: ['LINKS', 'Sheet 06']
+  };
   function initWipe() {
     var wipe = document.getElementById('wipe');
     if (!wipe) return;
     var label = wipe.querySelector('.wipe__label');
+    var sub = wipe.querySelector('.wipe__sub');
+
+    function setWipeText(name, sheet) {
+      if (label) label.textContent = name;
+      if (sub) sub.textContent = 'Akif Khan / ' + sheet;
+    }
+    function cleanWipe() {
+      // Jump back off screen with no transition, so the cover never sweeps
+      // back through the page after it has left.
+      wipe.style.transition = 'none';
+      wipe.classList.remove('is-active', 'is-leaving');
+      docEl.classList.remove('wipe-enter');
+      requestAnimationFrame(function () { wipe.style.transition = ''; });
+    }
 
     var entering = false;
     try {
@@ -508,14 +532,21 @@
     } catch (err) { /* private mode */ }
 
     if (entering && !isReduced()) {
+      // The head script put the cover on screen before first paint.
       wipe.classList.add('is-active');
       requestAnimationFrame(function () {
-        requestAnimationFrame(function () { wipe.classList.remove('is-active'); });
+        requestAnimationFrame(function () {
+          docEl.classList.remove('wipe-enter');
+          wipe.classList.add('is-leaving');
+        });
       });
+      window.setTimeout(cleanWipe, 340);
+    } else {
+      docEl.classList.remove('wipe-enter');
     }
 
     window.addEventListener('pageshow', function (e) {
-      if (e.persisted) wipe.classList.remove('is-active');
+      if (e.persisted) cleanWipe();
     });
 
     if (isReduced()) return;
@@ -530,8 +561,9 @@
         var outHref = a.getAttribute('href');
         if (!outHref || !/^https?:/i.test(outHref)) return;
         e.preventDefault();
-        var outName = a.getAttribute('data-wipe') || 'LINK';
-        if (label) label.textContent = 'AKIF / ' + outName.toUpperCase();
+        var outName = (a.getAttribute('data-wipe') || 'LINK').toUpperCase();
+        setWipeText(outName, 'External link');
+        wipe.classList.remove('is-leaving');
         wipe.classList.add('is-active');
         // Open the tab now so the browser allows it, then send it to the link.
         var tab = null;
@@ -542,8 +574,10 @@
           } else {
             window.open(outHref, '_blank', 'noopener');
           }
+          wipe.classList.add('is-leaving');
           wipe.classList.remove('is-active');
-        }, 440);
+          window.setTimeout(cleanWipe, 320);
+        }, 240);
         return;
       }
 
@@ -552,11 +586,15 @@
       if (!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:)/i.test(href)) return;
 
       e.preventDefault();
-      var name = (a.getAttribute('data-wipe') || href).replace(/\.html.*$/i, '').replace(/^.*\//, '').toUpperCase();
-      if (label) label.textContent = 'AKIF / ' + (name === 'INDEX' ? 'HOME' : name);
+      var raw = (a.getAttribute('data-wipe') || href).replace(/\.html.*$/i, '').replace(/^.*\//, '').toLowerCase();
+      if (raw === '' || raw === 'home') raw = 'index';
+      if (raw === 'about me' || raw === 'aboutme') raw = 'about';
+      var info = WIPE_PAGES[raw] || [raw.toUpperCase(), 'Akif Khan'];
+      setWipeText(info[0], info[1]);
       try { sessionStorage.setItem('akifWipe', '1'); } catch (err) { /* ignore */ }
+      wipe.classList.remove('is-leaving');
       wipe.classList.add('is-active');
-      window.setTimeout(function () { window.location.href = href; }, 400);
+      window.setTimeout(function () { window.location.href = href; }, 240);
     });
   }
 
@@ -600,6 +638,15 @@
   }
 
   function initReveal() {
+    // Card groups whose children rise one by one when the group enters.
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.topics, .ytstats, .biglinks'));
+    groups.forEach(function (g) {
+      if (g.classList.contains('stagger')) return;
+      g.classList.add('stagger');
+      Array.prototype.slice.call(g.children).forEach(function (child, idx) {
+        child.style.setProperty('--i', idx);
+      });
+    });
     var els = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
     if (!els.length) return;
     if (isReduced() || !('IntersectionObserver' in window)) {
@@ -614,11 +661,6 @@
       });
     }, { threshold: 0.05 });
     els.forEach(function (el) { io.observe(el); });
-    // Safety: show every reveal fully if the observer or a transition stalls.
-    window.setTimeout(function () {
-      els.forEach(function (el) { el.classList.add('is-in'); });
-      try { io.disconnect(); } catch (err) { /* ignore */ }
-    }, 1200);
   }
 
   // Hero name letters lift near the cursor. Positions are read on pointermove only.
@@ -703,7 +745,12 @@
         var ty = -20 * kk;
         var rot = shift[i] * 3.5 * kk;
         var sc = 1 + 0.035 * kk;
-        letters[i].style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+        // Pointer motion lives in CSS variables so the scroll flight can add
+        // its own lift on the same letter without a fight.
+        letters[i].style.setProperty('--pt-x', tx.toFixed(2) + 'px');
+        letters[i].style.setProperty('--pt-y', ty.toFixed(2) + 'px');
+        letters[i].style.setProperty('--pt-r', rot.toFixed(2) + 'deg');
+        letters[i].style.setProperty('--pt-s', sc.toFixed(3));
         letters[i].style.color = kk > 0.01 ? mix(kk, c) : '';
         letters[i].style.textShadow = kk > 0.04
           ? (2 + 3 * kk).toFixed(1) + 'px ' + (2 + 3 * kk).toFixed(1) + 'px 0 ' + (themeName() === 'test-cell' ? 'rgba(0,0,0,' + (0.45 * kk).toFixed(2) + ')' : 'rgba(54,54,53,' + (0.28 * kk).toFixed(2) + ')')
@@ -720,7 +767,10 @@
         if (!anyLit) {
           title.classList.remove('is-hot');
           for (var k2 = 0; k2 < letters.length; k2++) {
-            letters[k2].style.transform = '';
+            letters[k2].style.setProperty('--pt-x', '0px');
+            letters[k2].style.setProperty('--pt-y', '0px');
+            letters[k2].style.setProperty('--pt-r', '0deg');
+            letters[k2].style.setProperty('--pt-s', '1');
             letters[k2].style.color = '';
             letters[k2].style.textShadow = '';
           }
@@ -879,9 +929,20 @@
       for (var i = 0; i < layers.length; i++) {
         var el = layers[i];
         var d = parseFloat(el.getAttribute('data-depth')) || 0.3;
-        var x = (-curX * 20 * d).toFixed(2);
-        var y = (-curY * 14 * d - curS * 70 * d).toFixed(2);
-        el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+        var x = -curX * 20 * d;
+        var y = -curY * 14 * d - curS * 70 * d;
+        var fly = el.getAttribute('data-fly');
+        var tr;
+        if (fly === 'grid') {
+          // The grid zooms in slightly as the story moves down the page.
+          tr = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) scale(' + (1 + curS * 0.11).toFixed(4) + ')';
+        } else if (fly === 'frame') {
+          // Frame lines slide sideways with scroll while the marks keep their own speed.
+          tr = 'translate3d(' + (x + curS * 44).toFixed(2) + 'px,' + (y + curS * 12).toFixed(2) + 'px,0)';
+        } else {
+          tr = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
+        }
+        el.style.transform = tr;
       }
 
       if (Math.abs(tx - curX) < 0.002 && Math.abs(ty - curY) < 0.002 && Math.abs(sc - curS) < 0.002) {

@@ -14,6 +14,9 @@
       try {
         if (localStorage.getItem('akif-theme') === 'dark') d.setAttribute('data-theme', 'test-cell');
       } catch (e) {}
+      try {
+        if (sessionStorage.getItem('akifWipe') === '1' && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) d.className += ' wipe-enter';
+      } catch (e) {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -251,7 +254,7 @@
   </main>
 
   <footer class="footer">
-    <div class="footer__row">
+    <div class="footer__row" data-reveal>
       <p class="footer__name">Akif Khan. Class of 2027.</p>
       <p class="footer__links">
         <a href="https://arslanzeyakhan.github.io/madadh-site/" target="_blank" rel="noopener noreferrer">Madadh</a><span class="footer__dot">.</span>
@@ -263,9 +266,15 @@
   </footer>
 
   <div class="wipe" id="wipe" aria-hidden="true">
+    <svg class="wipe__trail" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M-40 240 C 260 40, 560 260, 900 120 S 1180 60, 1260 96"/></svg>
+    <svg class="wipe__plane" viewBox="0 0 64 64" aria-hidden="true">
+      <polygon class="wp-a" points="60,6 6,26 28,36"/>
+      <polygon class="wp-b" points="60,6 28,36 34,58"/>
+      <line class="wp-fold" x1="60" y1="6" x2="28" y2="36"/>
+    </svg>
     <div class="wipe__inner">
-      <p class="wipe__label">AKIF / ABOUT</p>
-      <div class="wipe__bar"><i></i></div>
+      <p class="wipe__sub">Akif Khan / Sheet 03</p>
+      <p class="wipe__label">About Me</p>
     </div>
   </div>
 

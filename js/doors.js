@@ -615,6 +615,9 @@
     });
   }
 
+  var centerKey = active; // chapter at the scroll centre (set by story.js)
+  var hoverKey = null;    // row under the pointer or focus, if any
+
   function setActive(key) {
     if (!key || key === active) return;
     active = key;
@@ -623,9 +626,20 @@
     if (!isReduced()) AkifLoop.wake();
   }
 
-  // Clear the row highlight when the pointer or focus leaves the list.
+  // The scroll story tells the previews which chapter is at the centre.
+  window.AkifDoors = {
+    setCenter: function (key) {
+      centerKey = key;
+      if (!hoverKey) setActive(key);
+    },
+    active: function () { return active; }
+  };
+
+  // When the pointer or focus leaves the list, go back to the scroll-centre row.
   function clearActiveRow() {
-    doors.forEach(function (d) { d.classList.remove('is-active'); });
+    hoverKey = null;
+    if (centerKey) setActive(centerKey);
+    else doors.forEach(function (d) { d.classList.remove('is-active'); });
   }
 
   /* ---------- Sizing ---------- */
@@ -667,12 +681,13 @@
   doors.forEach(function (door) {
     var key = door.getAttribute('data-door');
     function pick() {
+      hoverKey = key;
       if (key !== active) setActive(key);
       else updateMarkup();
     }
     door.addEventListener('mouseenter', pick);
     door.addEventListener('focus', pick);
-    door.addEventListener('touchstart', pick, { passive: true });
+    door.addEventListener('touchstart', function () { setActive(key); }, { passive: true });
   });
 
   if ('IntersectionObserver' in window) {
